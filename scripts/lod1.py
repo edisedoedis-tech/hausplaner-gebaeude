@@ -7,7 +7,7 @@ Aufruf:
 
 Eingabe: GeoJSONSeq (gzip, WGS84 – der Treiber schreibt immer WGS84) mit den DLM-Höhenfeldern, Ausschnitt der Kachel (inkl. Randgebäude).
 Ausgabe: je Gebäude eine Zeile
-  [hmax, eaves, median, ground, lon, lat, rings_wgs84, roof, across, sign, q]
+  [hmax, eaves, median, ground, lon, lat, rings_wgs84, roof, az, q]
   q = 1: aus dem Laserscan berechnet; q = 0: nur DLM-Werte (Raster fehlt oder zu wenig Pixel).
 Nur Gebäude, deren Mittelpunkt in der Kachel liegt (keine Doppelten zwischen Kacheln).
 """
@@ -173,10 +173,10 @@ def main():
                 lon, lat = to_wgs.transform(cx, cy)
                 rings_wgs = [[[round(x, 7), round(y, 7)] for x, y in r] for r in rings_src]
                 if res and not res.get("low"):
-                    rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["across"], res["sign"], 1]
+                    rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["az"], 1]
                     stats["lod"] += 1
                 else:
-                    rec = [dlm[0], dlm[1], dlm[2], dlm[3], lon, lat, rings_wgs, None, 0, 0, 0]
+                    rec = [dlm[0], dlm[1], dlm[2], dlm[3], lon, lat, rings_wgs, None, None, 0]
                     stats["dlm"] += 1
                 out.write(json.dumps(rec, separators=(",", ":")) + "\n")
         if bi % 200 == 0:

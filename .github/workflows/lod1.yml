@@ -131,7 +131,7 @@ jobs:
           c = collections.Counter(); roofs = collections.Counter()
           for p in glob.glob("res/*.jsonl.gz"):
               for line in gzip.open(p, "rt"):
-                  r = json.loads(line); c["q%d" % r[10]] += 1; roofs[r[7]] += 1
+                  r = json.loads(line); c["q%d" % r[-1]] += 1; roofs[r[7]] += 1
           print("Qualität:", dict(c)); print("Dächer (0 flach, 1 sattel, 2 walm, 3 pult, None unbekannt):", dict(roofs))
           PY
       - name: Testlauf – Ergebnis als Artefakt (keine Veröffentlichung)

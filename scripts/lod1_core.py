@@ -6,11 +6,17 @@ Ergebnis je Gebäude:
   hmax   Gesamthöhe (98. Perzentil des nDSM im Grundriss, ohne 0,75-m-Randstreifen)
   eaves  Traufhöhe (Höhe des Dachmodells am Rand) bzw. Gesamthöhe bei Flachdach
   roof   0 Flachdach, 1 Satteldach, 2 Walmdach, 3 Pultdach
-  across 1 = First quer zur langen Seite (sonst längs)
-  sign   Pultdach: +1/−1 = hohe Seite auf +v/−v (kurze Achse) bzw. +u/−u, wenn across = 1
+  az     Richtung in Grad (0 = Nord, 90 = Ost, im Koordinatensystem der Eingabe):
+         Satteldach = Firstrichtung (0–179), Pultdach = Richtung zur hohen Seite (0–359), sonst None
 """
 
+import math
+
 import numpy as np
+
+
+def azimuth(vec, modulo):
+    return int(round(math.degrees(math.atan2(vec[0], vec[1])))) % modulo
 
 FLAT, GABLE, HIP, SHED = 0, 1, 2, 3
 INNER = 0.75  # Randstreifen (Dachüberstand, Lage-Ungenauigkeit) in m
@@ -98,9 +104,9 @@ def analyse(h, xs, ys, rings):
         h, xs, ys, dist = h[inner], xs[inner], ys[inner], dist[inner]
     hmax = float(np.percentile(h, 98))
     if hmax < 2.0:
-        return {"hmax": round(hmax, 1), "eaves": round(hmax, 1), "roof": FLAT, "across": 0, "sign": 0, "low": True}
+        return {"hmax": round(hmax, 1), "eaves": round(hmax, 1), "roof": FLAT, "az": None, "low": True}
     hlow = float(np.percentile(h, 10))
-    flat = {"hmax": round(hmax, 1), "eaves": round(hmax, 1), "roof": FLAT, "across": 0, "sign": 0}
+    flat = {"hmax": round(hmax, 1), "eaves": round(hmax, 1), "roof": FLAT, "az": None}
     if hmax - hlow < MIN_RISE:
         return flat
     box = oriented_box(rings[0])
@@ -143,14 +149,15 @@ def analyse(h, xs, ys, rings):
     if best == "flat":
         return flat
     if best == "gable_long":
-        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(kl[0])), 1), "roof": GABLE, "across": 0, "sign": 0}
+        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(kl[0])), 1), "roof": GABLE, "az": azimuth(u, 180)}
     if best == "gable_short":
-        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(ks[0])), 1), "roof": GABLE, "across": 1, "sign": 0}
+        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(ks[0])), 1), "roof": GABLE, "az": azimuth(v, 180)}
     if best == "hip":
-        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(kh[0])), 1), "roof": HIP, "across": 0, "sign": 0}
+        return {"hmax": round(hmax, 1), "eaves": round(max(0.5, float(kh[0])), 1), "roof": HIP, "az": azimuth(u, 180)}
     # Pultdach: tiefste Seite = Traufe
     across = 1 if abs(kp[1]) > abs(kp[2]) else 0  # Gefälle entlang der langen Achse
     slope, half = (kp[1], hu) if across else (kp[2], hv)
     sign = 1 if slope > 0 else -1
     eaves = float(kp[0] - abs(slope) * half)
-    return {"hmax": round(hmax, 1), "eaves": round(max(0.5, eaves), 1), "roof": SHED, "across": across, "sign": sign}
+    high = (u if across else v) * sign
+    return {"hmax": round(hmax, 1), "eaves": round(max(0.5, eaves), 1), "roof": SHED, "az": azimuth(high, 360)}

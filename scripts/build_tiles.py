@@ -12,9 +12,10 @@ Kachelformat (Version 1, nur DLM-Werte):
   Jedes Gebäude steht genau in einer Kachel (der seines Mittelpunkts).
 
 Kachelformat (Version 2, LoD1 aus dem Laserscan, Modus --records):
-  je Gebäude [hMax, hTraufe, hMedian, boden, Ringe, dach, quer, seite, q]
-  dach: 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null = unbekannt; quer: 1 = First quer zur langen Seite;
-  seite: Pultdach hohe Seite (+1/−1); q: 1 = aus Laserscan berechnet, 0 = nur DLM-Werte.
+  je Gebäude [hMax, hTraufe, hMedian, boden, Ringe, dach, richtung, q]
+  dach: 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null = unbekannt;
+  richtung (Grad, 0 = Nord, 90 = Ost): Sattel-/Walmdach Firstrichtung 0–179, Pultdach Richtung zur hohen Seite 0–359;
+  q: 1 = aus Laserscan berechnet, 0 = nur DLM-Werte.
 
 Nur Python-Standardbibliothek. Zwei Durchgänge, damit der Speicher klein bleibt:
   1. Zeilen nach Zoom-10-Eimern in Dateien verteilen,

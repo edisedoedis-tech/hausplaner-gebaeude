@@ -73,9 +73,9 @@ Koordinaten sind ganze Zahlen im Kachelraster 0…8192 (ca. 10 cm), Ringe ohne W
 Jedes Gebäude liegt in genau einer Kachel (der seines Mittelpunkts) und kann über deren Rand hinausragen;
 der Hausplaner lädt deshalb einen Rand mit.
 
-Version 2 (LoD1-Workflow) hängt je Gebäude `dach, quer, seite, q` an:
-dach 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null unbekannt; quer 1 = First quer zur langen Seite;
-seite = hohe Seite des Pultdachs (+1/−1); q 1 = aus Laserscan, 0 = nur DLM-Werte.
+Version 2 (LoD1-Workflow) hängt je Gebäude `dach, richtung, q` an:
+dach 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null unbekannt; richtung in Grad (0 = Nord, 90 = Ost):
+Firstrichtung (Sattel/Walm, 0–179) bzw. Richtung zur hohen Seite (Pult, 0–359); q 1 = aus Laserscan, 0 = nur DLM-Werte.
 
 `index.json` nennt Stand, Quelle, Anzahl der Kacheln und Gebäude.
 
