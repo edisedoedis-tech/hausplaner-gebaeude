@@ -2,7 +2,7 @@
 """50-km-Kacheln des BEV-Laserscans (ALS DOM/DGM 1 m, EPSG:3035) finden: je Kachel die neueste Ausgabe,
 bevorzugt mit Oberflächen- und Geländemodell vom selben Stichtag. Ausgabe: JSON-Liste für die Matrix.
 
-Aufruf: plan_cells.py [lat,lon]   (mit Punkt: nur die Kachel, die ihn enthält – zum Testen)
+Aufruf: plan_cells.py ["lat,lon; lat,lon"]   (mit Punkten: nur die Kacheln, die sie enthalten – zum Testen)
 """
 import json
 import sys
@@ -62,9 +62,17 @@ def main():
     cells = [(n, e) for n in N_RANGE for e in E_RANGE]
     if len(sys.argv) > 1 and sys.argv[1].strip():
         from pyproj import Transformer
-        lat, lon = [float(v) for v in sys.argv[1].split(",")]
-        e, n = Transformer.from_crs(4326, 3035, always_xy=True).transform(lon, lat)
-        cells = [(int(n // 50000 * 50000), int(e // 50000 * 50000))]
+        # ein oder mehrere Punkte „Breite,Länge; Breite,Länge“
+        tr = Transformer.from_crs(4326, 3035, always_xy=True)
+        cells = []
+        for point in sys.argv[1].split(";"):
+            if not point.strip():
+                continue
+            lat, lon = [float(v) for v in point.split(",")]
+            e, n = tr.transform(lon, lat)
+            cell = (int(n // 50000 * 50000), int(e // 50000 * 50000))
+            if cell not in cells:
+                cells.append(cell)
     with ThreadPoolExecutor(12) as pool:
         result = [c for c in pool.map(cell_info, cells) if c]
     print(json.dumps(result), file=sys.stderr)

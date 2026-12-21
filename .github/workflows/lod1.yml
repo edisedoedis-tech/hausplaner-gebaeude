@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Nur Testkachel um Punkt (Breite,Länge), z. B. 48.1625,14.0465 – leer = ganz Österreich"
+        description: "Nur Testkacheln um Punkte „Breite,Länge; …“ (Wels, Gunskirchen, Vöcklabruck vorbelegt) – leer = ganz Österreich"
         required: false
-        default: "48.1625,14.0465"
+        default: "48.1625,14.0465; 48.1338,13.9431; 48.0047,13.6560"
 
 permissions:
   contents: read
