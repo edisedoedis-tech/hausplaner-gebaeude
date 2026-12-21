@@ -1,0 +1,72 @@
+name: Gebäude Österreich bauen
+
+# Lädt die DLM-Bauwerke des BEV (CC BY 4.0), zerlegt sie in Kacheln und veröffentlicht sie über GitHub Pages.
+# Einmalig nötig: Settings → Pages → Source: „GitHub Actions“.
+on:
+  workflow_dispatch:
+    inputs:
+      gpkg_url:
+        description: "Optional: Adresse des GeoPackage DLM_8000_BAUWERK (leer = neueste suchen)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 3 3 * *" # monatlich; das BEV aktualisiert zweimal im Jahr
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: GDAL installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin
+      - name: Neuestes GeoPackage finden
+        id: find
+        env:
+          GIVEN: ${{ github.event.inputs.gpkg_url }}
+        run: python3 scripts/find_latest.py "$GIVEN" >> "$GITHUB_OUTPUT"
+      - name: Herunterladen
+        run: |
+          echo "Lade ${{ steps.find.outputs.url }}"
+          curl -fL --retry 5 --retry-delay 20 -o bauwerk.gpkg "${{ steps.find.outputs.url }}"
+          ls -lh bauwerk.gpkg
+      - name: In GeoJSON-Zeilen umwandeln (WGS84, nur Höhenfelder)
+        run: |
+          LAYER=$(ogrinfo -q bauwerk.gpkg | grep -io 'BWK_8100_BAUWERK_F' | head -1 || true)
+          if [ -z "$LAYER" ]; then LAYER=$(ogrinfo -q bauwerk.gpkg | grep -i polygon | head -1 | sed -E 's/^[0-9]+: ([^ ]+).*/\1/'); fi
+          echo "Layer: $LAYER"
+          FIELDS=$(ogrinfo -so bauwerk.gpkg "$LAYER" | grep -ioE '^(hoehe_objekt_max|hoehe_objekt_traufe|hoehe_objekt_median|hoehe_boden_min):' | tr -d ':' | paste -sd, -)
+          echo "Felder: $FIELDS"
+          rm -f bauwerk.geojsons
+          ogr2ogr -f GeoJSONSeq -t_srs EPSG:4326 -lco COORDINATE_PRECISION=7 ${FIELDS:+-select "$FIELDS"} bauwerk.geojsons bauwerk.gpkg "$LAYER"
+          rm bauwerk.gpkg
+          ls -lh bauwerk.geojsons
+      - name: Kacheln bauen
+        run: |
+          mkdir -p site
+          python3 scripts/build_tiles.py bauwerk.geojsons site "${{ steps.find.outputs.label }}"
+          rm bauwerk.geojsons
+          cp README.md site/README.md
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
