@@ -107,3 +107,14 @@ Der Browser lädt je Projekt nur die Kacheln um das Grundstück und merkt sie si
 - Gelände: BEV ALS-Geländemodell 1 m (CC BY 4.0) statt der groben Höhenkacheln – gleicher Weg (Kacheln vorab rechnen).
 - Dachformen genauer: Oberflächenmodell (ALS-DOM 1 m) je Gebäude auswerten (First, Pultdach, Flachdach).
 - Deutschland: LoD2-Gebäudemodelle der Länder bzw. basemap.de 3D.
+
+## Grundrisse (ab Dezember 2026)
+
+Der LoD1-Lauf rechnet nicht mehr nur mit den DLM-Bauwerken, sondern mit dem aktuellen Gebäudestand
+(`scripts/footprints.py`): Gebäude der Katastermappe (BEV-Vektorkacheln, Nutzung 41) und basemap.at
+(Ebene `GEBAEUDE_F_GEBAEUDE`, alle 2 Monate aktualisiert). Regeln wie in der App (`currentOutlines`):
+deckungsgleich → Kataster-Umriss; Katastergebäude in einer zusammengefassten basemap-Zeile → Kataster;
+basemap überdeckt ein Katastergebäude nur teilweise → Neubau, basemap gilt. DLM-Gebäude liefern ihre
+Vergleichswerte an den passenden Grundriss (≥ 50 % Deckung) und bleiben dort, wo sonst nichts liegt.
+Testlauf Vöcklabruck (E4550000N2750000): 236 365 Grundrisse (168 419 Kataster, 67 946 basemap, 4 955 DLM),
+216 871 Gebäude aus dem Laserscan gemessen. Bei Ausfällen der Kacheldienste (> 20 %) bleibt die Kachel bei den DLM-Grundrissen.

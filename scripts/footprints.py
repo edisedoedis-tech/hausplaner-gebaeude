@@ -12,6 +12,7 @@ dann auch für Neubauten Höhe und Dachform messen.
 Regeln (gleich wie in der App, src/engines/gde/buildingTiles.js → currentOutlines):
   – Katastergebäude bleiben, wenn sich ein basemap-Gebäude mit ihnen deckt (≥ 60 % der größeren Fläche),
     keines sie berührt oder die berührenden basemap-Umrisse ganz in ihnen liegen (Gebäudeteile).
+  – Liegt ein Katastergebäude ganz in einem basemap-Umriss (zusammengefasste Häuserzeile), bleibt es.
   – Überdeckt ein basemap-Gebäude ein Katastergebäude nur teilweise, ist dort neu gebaut worden: basemap gilt.
   – DLM-Gebäude liefern ihre Höhenwerte an den Grundriss, mit dem sie sich zu ≥ 50 % decken;
     DLM-Gebäude ohne Gegenstück (nichts überdeckt sie zu mehr als 10 %) bleiben mit eigenem Grundriss.
@@ -145,7 +146,8 @@ def current_outlines(kat, bm):
     kept = []
     for k in kat:
         touching = [bm[i] for i in tree.query(k) if share(k, bm[i]) > 0.1]
-        if not touching or any(share(k, b, True) >= 0.6 for b in touching) or all(b.area < k.area and share(k, b) >= 0.8 for b in touching):
+        # bleibt auch, wenn es ganz in einem basemap-Umriss liegt: basemap fasst aneinandergebaute Häuser oft zusammen
+        if not touching or any(share(k, b, True) >= 0.6 or (b.area > k.area and share(k, b) >= 0.8) for b in touching) or all(b.area < k.area and share(k, b) >= 0.8 for b in touching):
             kept.append(k)
     out = [(k, "kataster") for k in kept]
     if kept:
@@ -160,7 +162,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("dst")
-    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--workers", type=int, default=8)  # schonend: bis zu 20 Kacheln laufen gleichzeitig
     a = ap.parse_args()
 
     from pyproj import Transformer

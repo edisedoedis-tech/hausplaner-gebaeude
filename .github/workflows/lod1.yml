@@ -86,7 +86,7 @@ jobs:
           path: prep
       - name: Grundrisse ${{ matrix.cell }} (Katastermappe + basemap.at)
         run: |
-          if ! timeout 90m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"; then
+          if ! timeout 150m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"; then
             echo "Grundrisse fehlgeschlagen – DLM-Grundrisse"
             cp "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"
           fi
