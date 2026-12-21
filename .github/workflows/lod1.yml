@@ -1,7 +1,8 @@
 name: Gebäude LoD1 aus Laserscan
 
 # Höhe und Dachform je Gebäude aus BEV-ALS (Oberflächenmodell − Geländemodell, 1 m, CC BY 4.0),
-# Grundrisse aus den DLM-Bauwerken. Ersetzt die schnelle Variante (build.yml) auf GitHub Pages.
+# Grundrisse aus Katastermappe + basemap.at (aktueller Stand, Neubauten), DLM-Bauwerke als Ergänzung
+# und für die Vergleichswerte (scripts/footprints.py). Ersetzt die schnelle Variante (build.yml) auf GitHub Pages.
 # Testlauf: bei „only“ einen Punkt „Breite,Länge“ angeben – dann nur diese 50-km-Kachel, ohne Veröffentlichung.
 on:
   workflow_dispatch:
@@ -78,15 +79,21 @@ jobs:
         include: ${{ fromJson(needs.plan.outputs.cells) }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q rasterio pyproj numpy
+      - run: pip install -q rasterio pyproj numpy shapely mapbox-vector-tile
       - uses: actions/download-artifact@v4
         with:
           name: buildings
           path: prep
+      - name: Grundrisse ${{ matrix.cell }} (Katastermappe + basemap.at)
+        run: |
+          if ! timeout 90m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"; then
+            echo "Grundrisse fehlgeschlagen – DLM-Grundrisse"
+            cp "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"
+          fi
       - name: LoD1 ${{ matrix.cell }} (${{ matrix.date }})
         run: |
           mkdir -p res
-          python3 scripts/lod1.py "prep/${{ matrix.cell }}.geojsons.gz" "res/${{ matrix.cell }}.jsonl.gz" \
+          python3 scripts/lod1.py "prep/${{ matrix.cell }}.fp.geojsons.gz" "res/${{ matrix.cell }}.jsonl.gz" \
             --cell "${{ matrix.cell }}" --dsm "${{ matrix.dsm }}" --dtm "${{ matrix.dtm }}"
       - uses: actions/upload-artifact@v4
         with:
