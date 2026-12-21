@@ -5,7 +5,7 @@ Aufruf:
   lod1.py gebaeude.geojsons.gz ergebnis.jsonl.gz --cell E4600000N2750000 --dsm URL --dtm URL
   lod1.py gebaeude.geojsons.gz ergebnis.jsonl.gz --cell ... --no-raster     (nur DLM-Werte, Ersatz)
 
-Eingabe: GeoJSONSeq (gzip) in EPSG:3035 mit den DLM-Höhenfeldern, Ausschnitt der Kachel (inkl. Randgebäude).
+Eingabe: GeoJSONSeq (gzip, WGS84 – der Treiber schreibt immer WGS84) mit den DLM-Höhenfeldern, Ausschnitt der Kachel (inkl. Randgebäude).
 Ausgabe: je Gebäude eine Zeile
   [hmax, eaves, median, ground, lon, lat, rings_wgs84, roof, across, sign, q]
   q = 1: aus dem Laserscan berechnet; q = 0: nur DLM-Werte (Raster fehlt oder zu wenig Pixel).
@@ -53,7 +53,7 @@ def field(props, name):
     return None
 
 
-def read_buildings(path, cell):
+def read_buildings(path, cell, to_laea):
     e0, n0 = cell
     out = []
     with gzip.open(path, "rt", encoding="utf-8") as f:
@@ -66,15 +66,19 @@ def read_buildings(path, cell):
             polys = [geom["coordinates"]] if geom.get("type") == "Polygon" else geom.get("coordinates", []) if geom.get("type") == "MultiPolygon" else []
             props = feat.get("properties") or {}
             dlm = (field(props, "hoehe_objekt_max"), field(props, "hoehe_objekt_traufe"), field(props, "hoehe_objekt_median"), field(props, "hoehe_boden_min"))
-            for rings in polys:
-                rings = [[(p[0], p[1]) for p in r[:-1]] for r in rings if len(r) >= 4]
-                if not rings:
+            for rings_wgs in polys:
+                rings_wgs = [[(p[0], p[1]) for p in r[:-1]] for r in rings_wgs if len(r) >= 4]
+                if not rings_wgs:
                     continue
+                rings = []
+                for r in rings_wgs:
+                    xs, ys = to_laea.transform([p[0] for p in r], [p[1] for p in r])
+                    rings.append(list(zip(xs, ys)))
                 outer = np.asarray(rings[0])
                 cx, cy = outer[:, 0].mean(), outer[:, 1].mean()
                 if not (e0 <= cx < e0 + CELL and n0 <= cy < n0 + CELL):
                     continue
-                out.append((cx, cy, rings, dlm))
+                out.append((cx, cy, rings, dlm, rings_wgs))
     return out
 
 
@@ -112,7 +116,8 @@ def main():
     n0 = float(a.cell.split("N")[1])
     from pyproj import Transformer
     to_wgs = Transformer.from_crs(3035, 4326, always_xy=True)
-    buildings = read_buildings(a.src, (e0, n0))
+    to_laea = Transformer.from_crs(4326, 3035, always_xy=True)
+    buildings = read_buildings(a.src, (e0, n0), to_laea)
     print(f"Kachel {a.cell}: {len(buildings)} Gebäude", flush=True)
     dsm = dtm = None
     if not a.no_raster and a.dsm and a.dtm:
@@ -125,6 +130,7 @@ def main():
         blocks.setdefault((int((b[0] - e0) // BLOCK), int((b[1] - n0) // BLOCK)), []).append(b)
     stats = {"lod": 0, "dlm": 0, "fehler": 0}
     started = time.time()
+    bi = 0
     with gzip.open(a.dst, "wt", encoding="utf-8") as out:
         for bi, (key, items) in enumerate(sorted(blocks.items())):
             arr_dsm = arr_dtm = None
@@ -141,7 +147,7 @@ def main():
                     print(f"Block {key}: {err}", flush=True)
                     arr_dsm = arr_dtm = None
                     stats["fehler"] += 1
-            for cx, cy, rings, dlm in items:  # noqa: B007
+            for cx, cy, rings, dlm, rings_src in items:
                 res = None
                 ground = dlm[3]
                 if arr_dsm is not None:
@@ -165,10 +171,7 @@ def main():
                                 if res:
                                     ground = round(g, 1)
             lon, lat = to_wgs.transform(cx, cy)
-            rings_wgs = []
-            for r in rings:
-                xs, ys = to_wgs.transform([p[0] for p in r], [p[1] for p in r])
-                rings_wgs.append([[round(x, 7), round(y, 7)] for x, y in zip(xs, ys)])
+            rings_wgs = [[[round(x, 7), round(y, 7)] for x, y in r] for r in rings_src]
             if res and not res.get("low"):
                 rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["across"], res["sign"], 1]
                 stats["lod"] += 1

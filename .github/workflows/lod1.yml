@@ -43,7 +43,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin
       - id: find
         run: python3 scripts/find_latest.py "" >> "$GITHUB_OUTPUT"
-      - name: Grundrisse laden und je Kachel ausschneiden (EPSG:3035)
+      - name: Grundrisse laden und je Kachel ausschneiden
         env:
           CELLS: ${{ needs.plan.outputs.cells }}
         run: |
@@ -54,7 +54,7 @@ jobs:
           echo "$CELLS" | python3 -c "import json,sys; [print(c['cell']) for c in json.load(sys.stdin)]" > cells.txt
           while read CELL; do
             E=${CELL#E}; E=${E%N*}; N=${CELL#*N}
-            ogr2ogr -f GeoJSONSeq -t_srs EPSG:3035 -lco COORDINATE_PRECISION=2 -select "$FIELDS" \
+            ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -select "$FIELDS" \
               -spat $((E-300)) $((N-300)) $((E+50300)) $((N+50300)) -spat_srs EPSG:3035 \
               /vsistdout/ bauwerk.gpkg "$LAYER" | gzip -6 > "prep/$CELL.geojsons.gz"
             echo "$CELL $(du -h prep/$CELL.geojsons.gz | cut -f1)"
@@ -113,6 +113,7 @@ jobs:
           merge-multiple: true
       - name: Fehlende Kacheln mit DLM-Werten ergänzen
         run: |
+          mkdir -p res
           for f in prep/*.geojsons.gz; do
             CELL=$(basename "$f" .geojsons.gz)
             if [ ! -s "res/$CELL.jsonl.gz" ]; then
