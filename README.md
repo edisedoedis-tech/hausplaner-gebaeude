@@ -25,6 +25,11 @@ Laut Datenbeschreibung des BEV ist die Objekthöhe der Unterschied zwischen dem 
 und der niedrigsten Geländehöhe. In Salzburg stammt sie aus einem LoD2-Modell bzw. der Laserscan-Punktwolke;
 **wo keine Daten vorliegen, setzt das BEV einen Fixwert von 4,5 m** – solche Gebäude sollte man im Tool prüfen.
 
+**Erster Lauf (21.12.2026, Stand BEV 25.03.2025):** 4 492 525 Bauwerke in 84 262 Kacheln, 697 MB.
+Die Traufhöhe ist in diesem Stand leer, und sehr viele Gebäude tragen den Fixwert 4,5 m (Maximum und Median gleich).
+Der Hausplaner wertet Fixwerte nicht als Messung (dann gilt OpenStreetMap oder die Annahme) und schätzt die Dachhöhe
+ohne Traufe aus Gesamthöhe − mittlerer Höhe (× 2).
+
 **Dachform:** Der Datensatz kennt keine Dachform. Der Hausplaner zeigt ein Satteldach, wenn die Gesamthöhe
 mindestens 1,5 m über der Traufe liegt und der Grundriss annähernd rechteckig ist; sonst ein Flachdach in Gesamthöhe
 (Klötzchenmodell, „LoD1“). Für die Schattenrechnung wird immer die Gesamthöhe verwendet (auf der sicheren Seite).
