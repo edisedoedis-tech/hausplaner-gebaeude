@@ -3,14 +3,22 @@ name: Gebäude LoD1 aus Laserscan
 # Höhe und Dachform je Gebäude aus BEV-ALS (Oberflächenmodell − Geländemodell, 1 m, CC BY 4.0),
 # Grundrisse aus Katastermappe + basemap.at (aktueller Stand, Neubauten), DLM-Bauwerke als Ergänzung
 # und für die Vergleichswerte (scripts/footprints.py). Ersetzt die schnelle Variante (build.yml) auf GitHub Pages.
-# Testlauf: bei „only“ einen Punkt „Breite,Länge“ angeben – dann nur diese 50-km-Kachel, ohne Veröffentlichung.
+# Start: Actions → „Gebäude LoD1 aus Laserscan“ → Run workflow → bei „Was rechnen?“ den Umfang wählen.
 on:
   workflow_dispatch:
     inputs:
-      only:
-        description: "Nur Testkacheln um Punkte „Breite,Länge; …“ (Wels, Gunskirchen, Vöcklabruck vorbelegt) – leer = ganz Österreich"
+      umfang:
+        description: "Was rechnen?"
+        type: choice
+        required: true
+        default: "Testkacheln (Wels, Gunskirchen, Vöcklabruck) – ohne Veröffentlichung"
+        options:
+          - "Testkacheln (Wels, Gunskirchen, Vöcklabruck) – ohne Veröffentlichung"
+          - "Ganz Österreich – ersetzt die Kacheln auf GitHub Pages"
+      punkte:
+        description: "Optional, nur bei Testkacheln: eigene Punkte „Breite,Länge; …“"
         required: false
-        default: "48.1625,14.0465; 48.1338,13.9431; 48.0047,13.6560"
+        default: ""
 
 permissions:
   contents: read
@@ -25,6 +33,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
+      full: ${{ steps.plan.outputs.full }}
       cells: ${{ steps.plan.outputs.cells }}
       count: ${{ steps.plan.outputs.count }}
     steps:
@@ -32,8 +41,15 @@ jobs:
       - run: pip install -q pyproj
       - id: plan
         env:
-          ONLY: ${{ github.event.inputs.only }}
-        run: python3 scripts/plan_cells.py "$ONLY" >> "$GITHUB_OUTPUT"
+          UMFANG: ${{ github.event.inputs.umfang }}
+          PUNKTE: ${{ github.event.inputs.punkte }}
+        run: |
+          if [[ "$UMFANG" == Ganz* ]]; then
+            ONLY=""; echo "full=true" >> "$GITHUB_OUTPUT"; echo "Ganz Österreich"
+          else
+            ONLY="${PUNKTE:-48.1625,14.0465; 48.1338,13.9431; 48.0047,13.6560}"; echo "full=false" >> "$GITHUB_OUTPUT"; echo "Testkacheln: $ONLY"
+          fi
+          python3 scripts/plan_cells.py "$ONLY" >> "$GITHUB_OUTPUT"
 
   prep:
     needs: plan
@@ -142,22 +158,22 @@ jobs:
           print("Qualität:", dict(c)); print("Dächer (0 flach, 1 sattel, 2 walm, 3 pult, None unbekannt):", dict(roofs))
           PY
       - name: Testlauf – Ergebnis als Artefakt (keine Veröffentlichung)
-        if: github.event.inputs.only != ''
+        if: needs.plan.outputs.full != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-site
           path: site
           retention-days: 5
       - uses: actions/configure-pages@v5
-        if: github.event.inputs.only == ''
+        if: needs.plan.outputs.full == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: github.event.inputs.only == ''
+        if: needs.plan.outputs.full == 'true'
         with:
           path: site
 
   deploy:
-    needs: final
-    if: github.event.inputs.only == '' && needs.final.result == 'success'
+    needs: [plan, final]
+    if: needs.plan.outputs.full == 'true' && needs.final.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
