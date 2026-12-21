@@ -36,6 +36,29 @@ mindestens 1,5 m über der Traufe liegt und der Grundriss annähernd rechteckig 
 
 Weggelassen werden Bauwerke unter 1,5 m (Mauern, Rampen).
 
+## Sauberer Weg: LoD1 aus dem Laserscan (Workflow „Gebäude LoD1 aus Laserscan“)
+
+Statt der DLM-Höhenfelder (teils Fixwert 4,5 m, Traufe leer) wird jede Gebäudehöhe selbst aus dem
+BEV-Laserscan berechnet: **ALS-Oberflächenmodell (DOM) minus ALS-Geländemodell (DGM), 1 m Raster, CC BY 4.0**,
+flächendeckend in 50-km-Kacheln (Cloud-Optimized GeoTIFF, EPSG:3035).
+
+Ablauf je 50-km-Kachel (parallel in GitHub Actions, bis zu 20 gleichzeitig):
+1. Grundrisse aus dem DLM (`BWK_8100_BAUWERK_F`) für die Kachel ausschneiden.
+2. DOM und DGM blockweise (1 km) direkt aus den COG-Dateien des BEV lesen (Bereichsabfragen, kein Volldownload).
+3. Je Grundriss: Pixel im Grundriss ohne 0,75-m-Randstreifen; Bezugshöhe = tiefstes Gelände im Grundriss.
+   - **Gesamthöhe** = 98. Perzentil, robust gegen einzelne Ausreißer (Antennen, Äste).
+   - **Dachform** durch Vergleich von Modellen mit kleinsten Quadraten: Flachdach, Satteldach (First längs oder quer),
+     Walmdach, Pultdach (Ebene). Auswahl nach Restfehler mit Strafe je Parameter (BIC); Neigung mindestens ~7°.
+   - **Traufhöhe** = Höhe des gewählten Dachmodells am Rand.
+4. Gebäude ohne brauchbare Laserdaten behalten die DLM-Werte (Kennzeichen `q = 0`).
+5. Alle Kacheln zusammenführen, Kachelformat Version 2, Veröffentlichung auf GitHub Pages.
+
+Testlauf: „Run workflow“ mit einem Punkt (Breite,Länge) rechnet nur die 50-km-Kachel um diesen Punkt und
+legt das Ergebnis als Artefakt ab, ohne die veröffentlichten Kacheln zu ändern. Leer lassen = ganz Österreich.
+
+Grenzen: Laserscan-Stand je Region verschieden (Stichtag laut Aktualitätsübersicht des BEV); Bäume über Dächern
+können die Höhe erhöhen; komplexe Dächer werden auf die vier Grundformen vereinfacht (LoD1 mit Dachform, kein LoD2).
+
 ## Kachelformat (Version 1)
 
 `tiles/15/{x}/{y}.json` – Web-Mercator-Kacheln in Zoom 15. Kacheln ohne Gebäude gibt es nicht (Antwort 404 = keine Gebäude).
@@ -49,6 +72,10 @@ Je Gebäude: `[Gesamthöhe, Traufhöhe, mittlere Höhe, Geländehöhe, [Außenri
 Koordinaten sind ganze Zahlen im Kachelraster 0…8192 (ca. 10 cm), Ringe ohne Wiederholung des ersten Punkts.
 Jedes Gebäude liegt in genau einer Kachel (der seines Mittelpunkts) und kann über deren Rand hinausragen;
 der Hausplaner lädt deshalb einen Rand mit.
+
+Version 2 (LoD1-Workflow) hängt je Gebäude `dach, quer, seite, q` an:
+dach 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null unbekannt; quer 1 = First quer zur langen Seite;
+seite = hohe Seite des Pultdachs (+1/−1); q 1 = aus Laserscan, 0 = nur DLM-Werte.
 
 `index.json` nennt Stand, Quelle, Anzahl der Kacheln und Gebäude.
 

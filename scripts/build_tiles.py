@@ -4,18 +4,25 @@
 Eingabe: GeoJSONSeq (eine Zeile je Gebäude, WGS84), erzeugt mit ogr2ogr aus dem GeoPackage des BEV.
 Ausgabe: tiles/15/{x}/{y}.json und index.json.
 
-Kachelformat (Version 1):
+Kachelformat (Version 1, nur DLM-Werte):
   {"v":1,"z":15,"x":..,"y":..,"e":8192,
    "b":[[hMax, hTraufe, hMedian, boden, [[x,y,x,y,...], [Loch], ...]], ...]}
   Koordinaten als ganze Zahlen im Kachelraster 0..e (Gebäude über den Rand: Werte außerhalb erlaubt).
   Höhen in Metern mit einer Nachkommastelle; fehlender Wert = null.
   Jedes Gebäude steht genau in einer Kachel (der seines Mittelpunkts).
 
+Kachelformat (Version 2, LoD1 aus dem Laserscan, Modus --records):
+  je Gebäude [hMax, hTraufe, hMedian, boden, Ringe, dach, quer, seite, q]
+  dach: 0 Flach, 1 Sattel, 2 Walm, 3 Pult, null = unbekannt; quer: 1 = First quer zur langen Seite;
+  seite: Pultdach hohe Seite (+1/−1); q: 1 = aus Laserscan berechnet, 0 = nur DLM-Werte.
+
 Nur Python-Standardbibliothek. Zwei Durchgänge, damit der Speicher klein bleibt:
   1. Zeilen nach Zoom-10-Eimern in Dateien verteilen,
   2. je Eimer die Zoom-15-Kacheln bauen.
 """
 
+import glob
+import gzip
 import json
 import math
 import os
@@ -114,6 +121,35 @@ def split(src, work):
     return count, skipped
 
 
+def split_records(files, work):
+    """Durchgang 1 für Ergebnisse aus lod1.py (bereits in WGS84, mit Dachform)."""
+    os.makedirs(work, exist_ok=True)
+    handles = {}
+    count = 0
+    for path in files:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            for line in f:
+                rec = json.loads(line)
+                hmax, eaves, median, ground, lon, lat, rings = rec[:7]
+                if (hmax or 0) < MIN_HEIGHT and (median or 0) < MIN_HEIGHT:
+                    continue
+                rings = [r + [r[0]] for r in rings]  # wie GeoJSON: Ring geschlossen
+                bx, by = tile_xy(lon, lat, BUCKET_Z)
+                key = f"{int(bx)}_{int(by)}"
+                fh = handles.get(key)
+                if fh is None:
+                    if len(handles) > 200:
+                        for other in handles.values():
+                            other.close()
+                        handles.clear()
+                    fh = handles[key] = open(os.path.join(work, key + ".jsonl"), "a", encoding="utf-8")
+                fh.write(json.dumps([hmax, eaves, median, ground, lon, lat, rings] + rec[7:], separators=(",", ":")) + "\n")
+                count += 1
+    for fh in handles.values():
+        fh.close()
+    return count
+
+
 def quantize(rings, tx, ty):
     out = []
     for ring in rings:
@@ -131,30 +167,31 @@ def quantize(rings, tx, ty):
     return out
 
 
-def build(work, out_dir, label):
+def build(work, out_dir, label, version=1):
     tiles = 0
     buildings = 0
     for name in sorted(os.listdir(work)):
         groups = {}
         with open(os.path.join(work, name), encoding="utf-8") as f:
             for line in f:
-                hmax, eaves, median, ground, lon, lat, rings = json.loads(line)
+                rec = json.loads(line)
+                hmax, eaves, median, ground, lon, lat, rings = rec[:7]
                 x, y = tile_xy(lon, lat, Z)
                 tx, ty = int(x), int(y)
                 q = quantize(rings, tx, ty)
                 if not q:
                     continue
-                groups.setdefault((tx, ty), []).append([hmax, eaves, median, ground, q])
+                groups.setdefault((tx, ty), []).append([hmax, eaves, median, ground, q] + rec[7:])
         for (tx, ty), items in groups.items():
             folder = os.path.join(out_dir, "tiles", str(Z), str(tx))
             os.makedirs(folder, exist_ok=True)
             with open(os.path.join(folder, f"{ty}.json"), "w", encoding="utf-8") as fh:
-                json.dump({"v": 1, "z": Z, "x": tx, "y": ty, "e": EXTENT, "b": items}, fh, separators=(",", ":"))
+                json.dump({"v": version, "z": Z, "x": tx, "y": ty, "e": EXTENT, "b": items}, fh, separators=(",", ":"))
             tiles += 1
             buildings += len(items)
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as fh:
         json.dump({
-            "v": 1,
+            "v": version,
             "z": Z,
             "extent": EXTENT,
             "tiles": tiles,
@@ -168,6 +205,18 @@ def build(work, out_dir, label):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--records":
+        # build_tiles.py --records ausgabeordner "Quelle" ergebnis1.jsonl.gz ...
+        out_dir, label = sys.argv[2], sys.argv[3]
+        files = [f for pattern in sys.argv[4:] for f in glob.glob(pattern)]
+        work = os.path.join(out_dir, "_work")
+        print(f"Gebäude aus {len(files)} Dateien: {split_records(files, work)}")
+        tiles, buildings = build(work, out_dir, label, version=2)
+        for name in os.listdir(work):
+            os.remove(os.path.join(work, name))
+        os.rmdir(work)
+        print(f"Kacheln: {tiles}, Gebäude: {buildings}")
+        return
     if len(sys.argv) < 3:
         print("Aufruf: build_tiles.py eingabe.geojsons ausgabeordner [Quellenangabe]")
         sys.exit(2)

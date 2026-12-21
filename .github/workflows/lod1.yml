@@ -1,0 +1,159 @@
+name: Gebäude LoD1 aus Laserscan
+
+# Höhe und Dachform je Gebäude aus BEV-ALS (Oberflächenmodell − Geländemodell, 1 m, CC BY 4.0),
+# Grundrisse aus den DLM-Bauwerken. Ersetzt die schnelle Variante (build.yml) auf GitHub Pages.
+# Testlauf: bei „only“ einen Punkt „Breite,Länge“ angeben – dann nur diese 50-km-Kachel, ohne Veröffentlichung.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Nur Testkachel um Punkt (Breite,Länge), z. B. 48.1625,14.0465 – leer = ganz Österreich"
+        required: false
+        default: "48.1625,14.0465"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: lod1
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cells: ${{ steps.plan.outputs.cells }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyproj
+      - id: plan
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: python3 scripts/plan_cells.py "$ONLY" >> "$GITHUB_OUTPUT"
+
+  prep:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin
+      - id: find
+        run: python3 scripts/find_latest.py "" >> "$GITHUB_OUTPUT"
+      - name: Grundrisse laden und je Kachel ausschneiden (EPSG:3035)
+        env:
+          CELLS: ${{ needs.plan.outputs.cells }}
+        run: |
+          curl -fL --retry 5 --retry-delay 20 -o bauwerk.gpkg "${{ steps.find.outputs.url }}"
+          LAYER=BWK_8100_BAUWERK_F
+          FIELDS=$(ogrinfo -so bauwerk.gpkg "$LAYER" | grep -ioE '^(hoehe_objekt_max|hoehe_objekt_traufe|hoehe_objekt_median|hoehe_boden_min):' | tr -d ':' | paste -sd, -)
+          mkdir -p prep
+          echo "$CELLS" | python3 -c "import json,sys; [print(c['cell']) for c in json.load(sys.stdin)]" > cells.txt
+          while read CELL; do
+            E=${CELL#E}; E=${E%N*}; N=${CELL#*N}
+            ogr2ogr -f GeoJSONSeq -t_srs EPSG:3035 -lco COORDINATE_PRECISION=2 -select "$FIELDS" \
+              -spat $((E-300)) $((N-300)) $((E+50300)) $((N+50300)) -spat_srs EPSG:3035 \
+              /vsistdout/ bauwerk.gpkg "$LAYER" | gzip -6 > "prep/$CELL.geojsons.gz"
+            echo "$CELL $(du -h prep/$CELL.geojsons.gz | cut -f1)"
+          done < cells.txt
+          echo "${{ steps.find.outputs.label }}" > prep/label.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buildings
+          path: prep
+          retention-days: 5
+
+  lod:
+    needs: [plan, prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.cells) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q rasterio pyproj numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: buildings
+          path: prep
+      - name: LoD1 ${{ matrix.cell }} (${{ matrix.date }})
+        run: |
+          mkdir -p res
+          python3 scripts/lod1.py "prep/${{ matrix.cell }}.geojsons.gz" "res/${{ matrix.cell }}.jsonl.gz" \
+            --cell "${{ matrix.cell }}" --dsm "${{ matrix.dsm }}" --dtm "${{ matrix.dtm }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.cell }}
+          path: res
+          retention-days: 5
+
+  final:
+    needs: [plan, prep, lod]
+    if: always() && needs.prep.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyproj numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: buildings
+          path: prep
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r-*
+          path: res
+          merge-multiple: true
+      - name: Fehlende Kacheln mit DLM-Werten ergänzen
+        run: |
+          for f in prep/*.geojsons.gz; do
+            CELL=$(basename "$f" .geojsons.gz)
+            if [ ! -s "res/$CELL.jsonl.gz" ]; then
+              echo "Ersatz für $CELL"
+              python3 scripts/lod1.py "$f" "res/$CELL.jsonl.gz" --cell "$CELL" --no-raster
+            fi
+          done
+      - name: Kacheln bauen
+        run: |
+          python3 scripts/build_tiles.py --records site "$(cat prep/label.txt) + ALS DOM/DGM 1 m (LoD1, Dachform)" "res/*.jsonl.gz"
+          cp README.md site/README.md
+          du -sh site
+          python3 - <<'PY'
+          import gzip, json, glob, collections
+          c = collections.Counter(); roofs = collections.Counter()
+          for p in glob.glob("res/*.jsonl.gz"):
+              for line in gzip.open(p, "rt"):
+                  r = json.loads(line); c["q%d" % r[10]] += 1; roofs[r[7]] += 1
+          print("Qualität:", dict(c)); print("Dächer (0 flach, 1 sattel, 2 walm, 3 pult, None unbekannt):", dict(roofs))
+          PY
+      - name: Testlauf – Ergebnis als Artefakt (keine Veröffentlichung)
+        if: github.event.inputs.only != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-site
+          path: site
+          retention-days: 5
+      - uses: actions/configure-pages@v5
+        if: github.event.inputs.only == ''
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event.inputs.only == ''
+        with:
+          path: site
+
+  deploy:
+    needs: final
+    if: github.event.inputs.only == '' && needs.final.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
