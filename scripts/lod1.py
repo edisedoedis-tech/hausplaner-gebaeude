@@ -170,15 +170,15 @@ def main():
                                 res = analyse(sub_dsm - g, xs[m], ys[m], rings)
                                 if res:
                                     ground = round(g, 1)
-            lon, lat = to_wgs.transform(cx, cy)
-            rings_wgs = [[[round(x, 7), round(y, 7)] for x, y in r] for r in rings_src]
-            if res and not res.get("low"):
-                rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["across"], res["sign"], 1]
-                stats["lod"] += 1
-            else:
-                rec = [dlm[0], dlm[1], dlm[2], dlm[3], lon, lat, rings_wgs, None, 0, 0, 0]
-                stats["dlm"] += 1
-            out.write(json.dumps(rec, separators=(",", ":")) + "\n")
+                lon, lat = to_wgs.transform(cx, cy)
+                rings_wgs = [[[round(x, 7), round(y, 7)] for x, y in r] for r in rings_src]
+                if res and not res.get("low"):
+                    rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["across"], res["sign"], 1]
+                    stats["lod"] += 1
+                else:
+                    rec = [dlm[0], dlm[1], dlm[2], dlm[3], lon, lat, rings_wgs, None, 0, 0, 0]
+                    stats["dlm"] += 1
+                out.write(json.dumps(rec, separators=(",", ":")) + "\n")
         if bi % 200 == 0:
             print(f"  Block {bi}/{len(blocks)}, {time.time() - started:.0f} s, {stats}", flush=True)
     print(f"Fertig {a.cell}: {stats}", flush=True)

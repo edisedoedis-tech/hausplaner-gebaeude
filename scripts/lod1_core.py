@@ -117,17 +117,25 @@ def analyse(h, xs, ys, rings):
     cands = {}
     _, cands["flat"] = _fit(one[:, None], h)
     # Satteldach: Höhe steigt mit dem Abstand zur Traufseite (First längs bzw. quer)
-    dl = hv - np.abs(pv)
-    ds = hu - np.abs(pu)
-    kl, cands["gable_long"] = _fit(np.c_[one, dl], h)
-    ks, cands["gable_short"] = _fit(np.c_[one, ds], h)
+    # First darf etwas aus der Mitte verschoben sein (ungleiche Dachseiten): beste Lage aus 7 Stufen
+    def gable(p, half):
+        best = None
+        for off in np.linspace(-0.3, 0.3, 7) * half:
+            d = half - np.abs(p - off)
+            k, rss = _fit(np.c_[one, d], h)
+            if best is None or rss < best[1]:
+                best = (k, rss, d)
+        return best
+    kl, cands["gable_long"], dl = gable(pv, hv)
+    ks, cands["gable_short"], ds = gable(pu, hu)
     # Walmdach: Abstand zur nächsten Rechteckseite
     dh = np.minimum(dl, ds)
     kh, cands["hip"] = _fit(np.c_[one, dh], h)
     # Pultdach: Ebene
     kp, cands["shed"] = _fit(np.c_[one, pu, pv], h)
     # Vergleich mit Strafe je Parameter (BIC-ähnlich), Neigung muss positiv und deutlich sein
-    pen = {"flat": 1, "gable_long": 2, "gable_short": 2, "hip": 2, "shed": 3}
+    # Pultdach nur, wenn die Ebene deutlich besser passt (sonst wählt sie bei Gauben oder Versätzen zu oft)
+    pen = {"flat": 1, "gable_long": 3, "gable_short": 3, "hip": 2, "shed": 6}
     valid = {"flat": True, "gable_long": kl[1] > MIN_SLOPE, "gable_short": ks[1] > MIN_SLOPE, "hip": kh[1] > MIN_SLOPE,
              "shed": max(abs(kp[1]), abs(kp[2])) > MIN_SLOPE}
     score = {k: n * np.log(max(cands[k], 1e-6) / n) + pen[k] * np.log(n) for k in cands if valid[k]}
