@@ -81,7 +81,7 @@ def polygons_of(geom):
     return []
 
 
-def decode(data, x, y, wanted, to_m):
+def decode(data, x, y, wanted, to_m, with_props=False):
     """Flächen einer Kachel → [(shapely-Polygon in EPSG:3035, am_rand)]."""
     import mapbox_vector_tile
     from shapely.geometry import Polygon, box
@@ -115,7 +115,7 @@ def decode(data, x, y, wanted, to_m):
                     xs, ys = to_m.transform([p[0] for p in ll], [p[1] for p in ll])
                     poly = Polygon(list(zip(xs, ys)))
                     if poly.is_valid and poly.area > 2:
-                        out.append((poly, at_edge))
+                        out.append((poly, at_edge) if not with_props else (poly, at_edge, f.get("properties") or {}))
     return out
 
 
@@ -135,6 +135,55 @@ def share(a, b, larger=False):
     inter = a.intersection(b).area
     ref = max(a.area, b.area) if larger else min(a.area, b.area)
     return inter / ref if ref else 0.0
+
+
+def join_split(kat, parcels):
+    """An Grundstücksgrenzen geteilte Katastergebäude verbinden (wie joinSplitBuildings in der App):
+    Teile, die sich auf ≥ 1 m berühren und im selben Grundstück liegen oder von denen eines in einer
+    Baufläche („.“-Nummer, z. B. das frühere Haus) liegt. Reihenhäuser auf eigenen Grundstücken bleiben getrennt."""
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+
+    if len(kat) < 2 or not parcels:
+        return kat
+    ptree = STRtree([p for p, _ in parcels])
+
+    def parcel_of(g):
+        c = g.representative_point()
+        hits = [parcels[i] for i in ptree.query(c) if parcels[i][0].contains(c)]
+        return min(hits, key=lambda h: h[0].area)[1] if hits else None
+
+    owner = [parcel_of(g) for g in kat]
+    root = list(range(len(kat)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    tree = STRtree(kat)
+    for i, g in enumerate(kat):
+        for j in tree.query(g.buffer(0.3)):
+            j = int(j)
+            if j <= i:
+                continue
+            a, b = owner[i], owner[j]
+            baufl = lambda key: bool(key) and key.split("/", 1)[-1].startswith(".")  # noqa: E731
+            related = (a and b and a == b) or baufl(a) or baufl(b)
+            if related and g.boundary.intersection(kat[j].buffer(0.15)).length >= 1:
+                root[find(i)] = find(j)
+    groups = {}
+    for i in range(len(kat)):
+        groups.setdefault(find(i), []).append(kat[i])
+    out = []
+    for parts in groups.values():
+        if len(parts) == 1:
+            out.append(parts[0])
+            continue
+        u = unary_union([p.buffer(0.05) for p in parts]).buffer(-0.05)
+        out += [g for g in getattr(u, "geoms", [u]) if g.geom_type == "Polygon" and g.area > 2]
+    return out
 
 
 def current_outlines(kat, bm):
@@ -211,7 +260,8 @@ def main():
         b = fetch(BASEMAP.format(z=Z, x=x, y=y))
         return t, k, b
 
-    kat_pieces, bm_pieces = [], []
+    kat_pieces, bm_pieces, gst_pieces = [], [], []
+    is_gst = lambda name, props: name == "gst"  # noqa: E731
     layer_names = set()
     with ThreadPoolExecutor(a.workers) as pool:
         for i, (t, k, b) in enumerate(pool.map(load, sorted(tiles))):
@@ -223,6 +273,7 @@ def main():
                 import mapbox_vector_tile
                 layer_names.update(mapbox_vector_tile.decode(b).keys())
             kat_pieces += decode(k, *t, is_kat, to_m)
+            gst_pieces += [(p, f"{str(pr.get('kg', '')).strip()}/{str(pr.get('gnr', '')).strip()}") for p, _, pr in decode(k, *t, is_gst, to_m, True) if str(pr.get("gnr", "")).strip()]
             bm_pieces += decode(b, *t, is_bm, to_m)
             if i % 1000 == 0:
                 print(f"  {i}/{len(tiles)} Kacheln, {time.time() - started:.0f} s, Ausfälle {failed}", flush=True)
@@ -237,6 +288,9 @@ def main():
         bm_pieces = []
 
     kat = stitch(kat_pieces)
+    n_before = len(kat)
+    kat = join_split(kat, gst_pieces)
+    print(f"Katastermappe: {n_before - len(kat)} geteilte Gebäude verbunden", flush=True)
     bm = stitch(bm_pieces)
     outlines = current_outlines(kat, bm)
     print(f"Katastermappe {len(kat)}, basemap {len(bm)} → aktuelle Grundrisse {len(outlines)}", flush=True)
