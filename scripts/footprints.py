@@ -350,7 +350,10 @@ def main():
     kat = join_split(kat, gst_pieces)
     print(f"Katastermappe: {n_before - len(kat)} geteilte Gebäude verbunden", flush=True)
     n_before = len(kat)
-    kat = join_by_dlm(kat, dlm)
+    try:
+        kat = join_by_dlm(kat, dlm)
+    except Exception as err:  # Absicherung: lieber ungeteilte Grundrisse als gar keine
+        print(f"Verbinden laut DLM übersprungen: {err}", flush=True)
     print(f"Katastermappe: {n_before - len(kat)} weitere Teile laut DLM verbunden", flush=True)
     bm = stitch(bm_pieces)
     outlines = current_outlines(kat, bm)
