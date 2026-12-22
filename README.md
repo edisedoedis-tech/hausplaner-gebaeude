@@ -118,3 +118,9 @@ basemap überdeckt ein Katastergebäude nur teilweise → Neubau, basemap gilt. 
 Vergleichswerte an den passenden Grundriss (≥ 50 % Deckung) und bleiben dort, wo sonst nichts liegt.
 Testlauf Vöcklabruck (E4550000N2750000): 236 365 Grundrisse (168 419 Kataster, 67 946 basemap, 4 955 DLM),
 216 871 Gebäude aus dem Laserscan gemessen. Bei Ausfällen der Kacheldienste (> 20 %) bleibt die Kachel bei den DLM-Grundrissen.
+
+Ablauf seit 22.12.2026: Die Grundrisse laufen als eigener Schritt mit höchstens 4 Zellen gleichzeitig (je 8 Abrufe),
+weil 20 gleichzeitige Zellen die Kacheldienste so stark bremsten, dass 45 von 55 Zellen ohne neue Grundrisse blieben.
+Geladen werden die Kacheln aller DLM-Eckpunkte plus die vier direkten Nachbarn (statt 3 × 3). Zusätzlich werden
+Katasterteile verbunden, die laut DLM ein Gebäude sind (Teilung an Grenzen verschiedener Grundstücke): Teile berühren
+sich auf ≥ 1 m, liegen je zu ≥ 60 % im selben DLM-Umriss und füllen ihn gemeinsam zu ≥ 85 %.

@@ -83,8 +83,39 @@ jobs:
           path: prep
           retention-days: 5
 
-  lod:
+  # Grundrisse getrennt und mit wenigen gleichzeitigen Zellen: Im Dezember-Lauf holten 20 Zellen auf einmal
+  # (160 Abrufe gleichzeitig) – die Kacheldienste bremsten so stark, dass 45 von 55 Zellen nach 150 min ohne Ergebnis
+  # abbrachen. Einzeln braucht eine Zelle etwa 30 min.
+  footprints:
     needs: [plan, prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.cells) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyproj shapely mapbox-vector-tile
+      - uses: actions/download-artifact@v4
+        with:
+          name: buildings
+          path: prep
+      - name: Grundrisse ${{ matrix.cell }} (Katastermappe + basemap.at)
+        run: |
+          mkdir -p fp
+          timeout 130m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "fp/${{ matrix.cell }}.fp.geojsons.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fp-${{ matrix.cell }}
+          path: fp
+          retention-days: 5
+
+  lod:
+    needs: [plan, prep, footprints]
+    if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     continue-on-error: true
@@ -95,15 +126,21 @@ jobs:
         include: ${{ fromJson(needs.plan.outputs.cells) }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q rasterio pyproj numpy shapely mapbox-vector-tile
+      - run: pip install -q rasterio pyproj numpy shapely
       - uses: actions/download-artifact@v4
         with:
           name: buildings
           path: prep
-      - name: Grundrisse ${{ matrix.cell }} (Katastermappe + basemap.at)
+      - name: Grundrisse ${{ matrix.cell }} holen
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: fp-${{ matrix.cell }}
+          path: prep
+      - name: Ohne neue Grundrisse – DLM-Grundrisse
         run: |
-          if ! timeout 150m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"; then
-            echo "Grundrisse fehlgeschlagen – DLM-Grundrisse"
+          if [ ! -s "prep/${{ matrix.cell }}.fp.geojsons.gz" ]; then
+            echo "Keine Grundrisse aus Katastermappe/basemap für ${{ matrix.cell }} – DLM-Grundrisse"
             cp "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"
           fi
       - name: LoD1 ${{ matrix.cell }} (${{ matrix.date }})
@@ -118,7 +155,7 @@ jobs:
           retention-days: 5
 
   final:
-    needs: [plan, prep, lod]
+    needs: [plan, prep, footprints, lod]
     if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 180

@@ -186,6 +186,64 @@ def join_split(kat, parcels):
     return out
 
 
+def join_by_dlm(kat, dlm, inside=0.6, cover=0.85):
+    """Teile verbinden, die laut DLM ein Gebäude sind (wie joinByReference in der App): Die Katastermappe teilt
+    Gebäude auch an Grenzen verschiedener Grundstücke. Teile berühren sich auf ≥ 1 m, liegen je zu ≥ 60 % im selben
+    DLM-Umriss und füllen ihn gemeinsam zu ≥ 85 % (sonst ist der DLM-Umriss veraltet). Reihenhäuser mit eigenem
+    DLM-Umriss bleiben getrennt."""
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+
+    if len(kat) < 2 or not dlm:
+        return kat
+    dtree = STRtree(dlm)
+    owner = []
+    for g in kat:
+        best, best_s = None, inside
+        for j in dtree.query(g):
+            d = dlm[int(j)]
+            if g.area > d.area * 1.1:
+                continue
+            s_ = g.intersection(d).area / g.area
+            if s_ >= best_s:
+                best, best_s = int(j), s_
+        owner.append(best)
+    members = {}
+    for i, j in enumerate(owner):
+        if j is not None:
+            members.setdefault(j, []).append(i)
+    root = list(range(len(kat)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    for j, idx in members.items():
+        if len(idx) < 2:
+            continue
+        d = dlm[j]
+        if sum(kat[i].intersection(d).area for i in idx) / d.area < cover:
+            continue
+        for a_ in range(len(idx)):
+            for b_ in range(a_ + 1, len(idx)):
+                i, k = idx[a_], idx[b_]
+                if kat[i].boundary.intersection(kat[k].buffer(0.15)).length >= 1:
+                    root[find(i)] = find(k)
+    groups = {}
+    for i in range(len(kat)):
+        groups.setdefault(find(i), []).append(kat[i])
+    out = []
+    for parts in groups.values():
+        if len(parts) == 1:
+            out.append(parts[0])
+            continue
+        u = unary_union([p.buffer(0.05) for p in parts]).buffer(-0.05)
+        out += [g for g in getattr(u, "geoms", [u]) if g.geom_type == "Polygon" and g.area > 2]
+    return out
+
+
 def current_outlines(kat, bm):
     from shapely.strtree import STRtree
 
@@ -211,7 +269,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("dst")
-    ap.add_argument("--workers", type=int, default=8)  # schonend: bis zu 20 Kacheln laufen gleichzeitig
+    ap.add_argument("--workers", type=int, default=8)  # schonend: höchstens 4 Zellen holen gleichzeitig (lod1.yml)
     a = ap.parse_args()
 
     from pyproj import Transformer
@@ -242,9 +300,9 @@ def main():
                     continue
                 dlm.append(p)
                 props_of.append(feat.get("properties") or {})
-                tx, ty = tile_of(*rings[0][0])
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
+                # Kacheln aller Eckpunkte plus die vier direkten Nachbarn (für Neubauten daneben); früher 3 × 3 je Gebäude
+                for tx, ty in {tile_of(*pt) for pt in rings[0]}:
+                    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
                         tiles.add((tx + dx, ty + dy))
     print(f"DLM: {len(dlm)} Gebäude, {len(tiles)} Kacheln z{Z}", flush=True)
 
@@ -291,6 +349,9 @@ def main():
     n_before = len(kat)
     kat = join_split(kat, gst_pieces)
     print(f"Katastermappe: {n_before - len(kat)} geteilte Gebäude verbunden", flush=True)
+    n_before = len(kat)
+    kat = join_by_dlm(kat, dlm)
+    print(f"Katastermappe: {n_before - len(kat)} weitere Teile laut DLM verbunden", flush=True)
     bm = stitch(bm_pieces)
     outlines = current_outlines(kat, bm)
     print(f"Katastermappe {len(kat)}, basemap {len(bm)} → aktuelle Grundrisse {len(outlines)}", flush=True)
