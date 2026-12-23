@@ -124,3 +124,9 @@ weil 20 gleichzeitige Zellen die Kacheldienste so stark bremsten, dass 45 von 55
 Geladen werden die Kacheln aller DLM-Eckpunkte plus die vier direkten Nachbarn (statt 3 × 3). Zusätzlich werden
 Katasterteile verbunden, die laut DLM ein Gebäude sind (Teilung an Grenzen verschiedener Grundstücke): Teile berühren
 sich auf ≥ 1 m, liegen je zu ≥ 60 % im selben DLM-Umriss und füllen ihn gemeinsam zu ≥ 85 %.
+
+**Einzelne Orte neu rechnen (seit 23.12.2026):** Im Workflow „Gebäude LoD1 aus Laserscan“ die Option „Einzelne Orte“ wählen
+(Standard: Wels und Vöcklabruck, sonst Punkte „Breite,Länge; …“). Nur deren 50-km-Zellen werden neu gerechnet; alle anderen
+Zellen kommen unverändert aus dem Basislauf (Lauf-ID, Standard: letzter veröffentlichter Komplettlauf), danach wird
+veröffentlicht. Liefert die Katastermappe für eine Zelle keine Grundrisse, bleibt sie wie im Basislauf.
+

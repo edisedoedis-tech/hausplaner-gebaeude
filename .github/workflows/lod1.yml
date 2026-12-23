@@ -15,12 +15,18 @@ on:
         options:
           - "Testkacheln (Wels, Gunskirchen, Vöcklabruck) – ohne Veröffentlichung"
           - "Ganz Österreich – ersetzt die Kacheln auf GitHub Pages"
+          - "Einzelne Orte – ersetzt nur deren Zellen auf GitHub Pages (Rest aus dem Basislauf)"
       punkte:
-        description: "Optional, nur bei Testkacheln: eigene Punkte „Breite,Länge; …“"
+        description: "Optional bei Testkacheln/einzelnen Orten: eigene Punkte „Breite,Länge; …“ (einzelne Orte: Standard Wels und Vöcklabruck)"
         required: false
         default: ""
+      basis:
+        description: "Nur bei einzelnen Orten: Lauf-ID, dessen Ergebnisse für alle anderen Zellen übernommen werden (zuletzt veröffentlichter Komplettlauf)"
+        required: false
+        default: "50910905978"
 
 permissions:
+  actions: read # Ergebnisse des Basislaufs laden (einzelne Orte)
   contents: read
   pages: write
   id-token: write
@@ -34,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       full: ${{ steps.plan.outputs.full }}
+      partial: ${{ steps.plan.outputs.partial }}
       cells: ${{ steps.plan.outputs.cells }}
       count: ${{ steps.plan.outputs.count }}
     steps:
@@ -45,9 +52,11 @@ jobs:
           PUNKTE: ${{ github.event.inputs.punkte }}
         run: |
           if [[ "$UMFANG" == Ganz* ]]; then
-            ONLY=""; echo "full=true" >> "$GITHUB_OUTPUT"; echo "Ganz Österreich"
+            ONLY=""; echo "full=true" >> "$GITHUB_OUTPUT"; echo "partial=false" >> "$GITHUB_OUTPUT"; echo "Ganz Österreich"
+          elif [[ "$UMFANG" == Einzelne* ]]; then
+            ONLY="${PUNKTE:-48.1625,14.0465; 48.0047,13.6560}"; echo "full=false" >> "$GITHUB_OUTPUT"; echo "partial=true" >> "$GITHUB_OUTPUT"; echo "Einzelne Orte: $ONLY"
           else
-            ONLY="${PUNKTE:-48.1625,14.0465; 48.1338,13.9431; 48.0047,13.6560}"; echo "full=false" >> "$GITHUB_OUTPUT"; echo "Testkacheln: $ONLY"
+            ONLY="${PUNKTE:-48.1625,14.0465; 48.1338,13.9431; 48.0047,13.6560}"; echo "full=false" >> "$GITHUB_OUTPUT"; echo "partial=false" >> "$GITHUB_OUTPUT"; echo "Testkacheln: $ONLY"
           fi
           python3 scripts/plan_cells.py "$ONLY" >> "$GITHUB_OUTPUT"
 
@@ -138,21 +147,29 @@ jobs:
           name: fp-${{ matrix.cell }}
           path: prep
       - name: Ohne neue Grundrisse – DLM-Grundrisse
+        id: nofp
         run: |
-          if [ ! -s "prep/${{ matrix.cell }}.fp.geojsons.gz" ]; then
+          FP="prep/${{ matrix.cell }}.fp.geojsons.gz"; SRC="prep/${{ matrix.cell }}.geojsons.gz"
+          if [ ! -s "$FP" ] || cmp -s "$FP" "$SRC"; then
+            if [ "${{ needs.plan.outputs.partial }}" = "true" ]; then
+              # einzelne Orte: lieber den veröffentlichten Stand behalten als auf DLM-Grundrisse zurückfallen
+              echo "Keine neuen Grundrisse für ${{ matrix.cell }} – Zelle bleibt wie im Basislauf"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
             echo "Keine Grundrisse aus Katastermappe/basemap für ${{ matrix.cell }} – DLM-Grundrisse"
-            cp "prep/${{ matrix.cell }}.geojsons.gz" "prep/${{ matrix.cell }}.fp.geojsons.gz"
+            cp "$SRC" "$FP"
           fi
       - name: LoD1 ${{ matrix.cell }} (${{ matrix.date }})
+        if: steps.nofp.outputs.skip != 'true'
         run: |
           mkdir -p res
           python3 scripts/lod1.py "prep/${{ matrix.cell }}.fp.geojsons.gz" "res/${{ matrix.cell }}.jsonl.gz" \
             --cell "${{ matrix.cell }}" --dsm "${{ matrix.dsm }}" --dtm "${{ matrix.dtm }}"
       - uses: actions/upload-artifact@v4
+        if: steps.nofp.outputs.skip != 'true'
         with:
           name: r-${{ matrix.cell }}
           path: res
-          retention-days: 5
+          retention-days: 30
 
   final:
     needs: [plan, prep, footprints, lod]
@@ -171,6 +188,26 @@ jobs:
           pattern: r-*
           path: res
           merge-multiple: true
+      # Einzelne Orte: alle übrigen Zellen aus dem Basislauf übernehmen, die neu gerechneten ersetzen ihre Zellen
+      - name: Ergebnisse des Basislaufs laden
+        if: needs.plan.outputs.partial == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: r-*
+          path: base
+          merge-multiple: true
+          run-id: ${{ github.event.inputs.basis }}
+          github-token: ${{ github.token }}
+      - name: Basislauf und neue Zellen zusammenführen
+        if: needs.plan.outputs.partial == 'true'
+        run: |
+          mkdir -p res
+          NEW=$(ls res | wc -l)
+          for f in base/*.jsonl.gz; do
+            [ -s "res/$(basename "$f")" ] || cp "$f" res/
+          done
+          echo "Neu gerechnet: $NEW Zellen, aus Basislauf übernommen: $(( $(ls res | wc -l) - NEW ))"
+          test "$(ls res | wc -l)" -ge 50 || { echo "Basislauf unvollständig – keine Veröffentlichung"; exit 1; }
       - name: Fehlende Kacheln mit DLM-Werten ergänzen
         run: |
           mkdir -p res
@@ -195,22 +232,22 @@ jobs:
           print("Qualität:", dict(c)); print("Dächer (0 flach, 1 sattel, 2 walm, 3 pult, None unbekannt):", dict(roofs))
           PY
       - name: Testlauf – Ergebnis als Artefakt (keine Veröffentlichung)
-        if: needs.plan.outputs.full != 'true'
+        if: needs.plan.outputs.full != 'true' && needs.plan.outputs.partial != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-site
           path: site
           retention-days: 5
       - uses: actions/configure-pages@v5
-        if: needs.plan.outputs.full == 'true'
+        if: needs.plan.outputs.full == 'true' || needs.plan.outputs.partial == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: needs.plan.outputs.full == 'true'
+        if: needs.plan.outputs.full == 'true' || needs.plan.outputs.partial == 'true'
         with:
           path: site
 
   deploy:
     needs: [plan, final]
-    if: needs.plan.outputs.full == 'true' && needs.final.result == 'success'
+    if: (needs.plan.outputs.full == 'true' || needs.plan.outputs.partial == 'true') && needs.final.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
