@@ -54,10 +54,14 @@ def tile_to_lonlat(z, x, y, px, py, extent):
     return lon, math.degrees(math.atan(math.sinh(t)))
 
 
-def fetch(url, tries=4):
+ERRORS = {}  # Fehlerarten je Dienst, für die Diagnose im Log
+
+
+def fetch(url, tries=3):
+    service = "kataster" if "kataster" in url else "basemap"
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
                 if r.status == 204:
                     return b""
                 data = r.read()
@@ -67,8 +71,12 @@ def fetch(url, tries=4):
         except urllib.error.HTTPError as err:
             if err.code in (404, 204):
                 return b""
+            key = f"{service} HTTP {err.code}"
+            ERRORS[key] = ERRORS.get(key, 0) + 1
             time.sleep(2 * (i + 1))
-        except Exception:
+        except Exception as err:
+            key = f"{service} {type(err).__name__}"
+            ERRORS[key] = ERRORS.get(key, 0) + 1
             time.sleep(2 * (i + 1))
     return None
 
@@ -321,6 +329,7 @@ def main():
     kat_pieces, bm_pieces, gst_pieces = [], [], []
     is_gst = lambda name, props: name == "gst"  # noqa: E731
     layer_names = set()
+    i = -1
     with ThreadPoolExecutor(a.workers) as pool:
         for i, (t, k, b) in enumerate(pool.map(load, sorted(tiles))):
             if k is None:
@@ -333,8 +342,16 @@ def main():
             kat_pieces += decode(k, *t, is_kat, to_m)
             gst_pieces += [(p, f"{str(pr.get('kg', '')).strip()}/{str(pr.get('gnr', '')).strip()}") for p, _, pr in decode(k, *t, is_gst, to_m, True) if str(pr.get("gnr", "")).strip()]
             bm_pieces += decode(b, *t, is_bm, to_m)
-            if i % 1000 == 0:
-                print(f"  {i}/{len(tiles)} Kacheln, {time.time() - started:.0f} s, Ausfälle {failed}", flush=True)
+            if i % 1000 == 0 or (i < 1000 and i % 100 == 0):
+                print(f"  {i}/{len(tiles)} Kacheln, {time.time() - started:.0f} s, Ausfälle {failed}, Fehler {ERRORS}", flush=True)
+            # früh aufgeben statt stundenlang auf Zeitüberschreitungen zu warten (Lauf 22.12.: 512 Kacheln in 100 min)
+            if i >= 100 and failed["kataster"] > 0.5 * (i + 1):
+                print(f"Katastermappe antwortet nicht ({failed['kataster']} von {i + 1} Kacheln, Fehler {ERRORS}) – DLM-Grundrisse", flush=True)
+                pool.shutdown(wait=False, cancel_futures=True)
+                break
+    if failed["kataster"] > 0.5 * (i + 1) and i >= 100:
+        shutil.copyfile(a.src, a.dst)
+        return
     print(f"basemap-Ebenen (Auszug): {sorted(layer_names)[:40]}", flush=True)
 
     if failed["kataster"] > 0.2 * len(tiles):
