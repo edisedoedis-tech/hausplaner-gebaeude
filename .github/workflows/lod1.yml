@@ -132,19 +132,19 @@ jobs:
             find "dkm/$LAND" -iname '*NFL*.shp' | head -1 | xargs -r ogrinfo -so -al | head -30
           done
 
-          find dkm -iname '*NFL*.shp' | while read F; do
-            ogr2ogr -update -append -f GPKG all.gpkg "$F" -nln nfl -where "NS = 41" -t_srs EPSG:3035 -nlt PROMOTE_TO_MULTI -skipfailures 2>/dev/null || echo "übersprungen: $F"
-          done
-          find dkm -iname '*GST*.shp' | while read F; do
-            ogr2ogr -update -append -f GPKG all.gpkg "$F" -nln gst -t_srs EPSG:3035 -nlt PROMOTE_TO_MULTI -skipfailures 2>/dev/null || echo "übersprungen: $F"
-          done
-          ogrinfo -so all.gpkg nfl | grep -iE "feature count|extent"
-          ogrinfo -so all.gpkg gst | grep -iE "feature count|extent"
+          # Zusammenführen ohne GeoPackage-Index (Lauf 24.12.: 1213 Gemeinden einzeln anfügen dauerte 75 min):
+          # je Katastralgemeinde als GeoJSONSeq (WGS84) in eine Datei schreiben, 4 parallel
+          mkdir -p parts
+          find dkm -iname '*NFL*.shp' | xargs -P 4 -I{} sh -c 'ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -where "NS = 41" -t_srs EPSG:4326 "parts/$(basename {} .shp).geojsons" "{}" 2>/dev/null || echo "übersprungen: {}"'
+          find dkm -iname '*GST*.shp' | xargs -P 4 -I{} sh -c 'ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -select KG,GNR -t_srs EPSG:4326 "parts/$(basename {} .shp).geojsons" "{}" 2>/dev/null || echo "übersprungen: {}"'
+          find parts -iname '*NFL*' -exec cat {} + > nfl.geojsons
+          find parts -iname '*GST*' -exec cat {} + > gst.geojsons
+          echo "NFL Gebäude: $(wc -l < nfl.geojsons), GST: $(wc -l < gst.geojsons)"
           echo "$CELLS" | python3 -c "import json,sys; [print(c['cell']) for c in json.load(sys.stdin)]" > cells.txt
           while read CELL; do
             E=${CELL#E}; E=${E%N*}; N=${CELL#*N}
             for L in nfl gst; do
-              ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -spat $((E-300)) $((N-300)) $((E+50300)) $((N+50300)) /vsistdout/ all.gpkg $L | gzip -6 > "out/$CELL.$L.geojsons.gz"
+              ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -spat $((E-300)) $((N-300)) $((E+50300)) $((N+50300)) -spat_srs EPSG:3035 /vsistdout/ $L.geojsons | gzip -6 > "out/$CELL.$L.geojsons.gz"
             done
             echo "$CELL: $(zcat out/$CELL.nfl.geojsons.gz | wc -l) Gebäude, $(zcat out/$CELL.gst.geojsons.gz | wc -l) Grundstücke"
             # Zellen ohne Gebäude im Download (anderes Bundesland) nicht mitgeben
