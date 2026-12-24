@@ -278,6 +278,10 @@ def main():
     ap.add_argument("src")
     ap.add_argument("dst")
     ap.add_argument("--workers", type=int, default=8)  # schonend: höchstens 4 Zellen holen gleichzeitig (lod1.yml)
+    # Katastermappe aus dem BEV-Download (Stichtagsdaten, je Bundesland) statt aus den Kartenkacheln:
+    # NFL-Flächen mit NS = 41 (Gebäude) und GST (Grundstücke, Felder KG/GNR) als GeoJSONSeq (WGS84). Ohne Kacheldienste.
+    ap.add_argument("--dkm-nfl")
+    ap.add_argument("--dkm-gst")
     a = ap.parse_args()
 
     from pyproj import Transformer
@@ -314,6 +318,8 @@ def main():
                         tiles.add((tx + dx, ty + dy))
     print(f"DLM: {len(dlm)} Gebäude, {len(tiles)} Kacheln z{Z}", flush=True)
 
+    if a.dkm_nfl:
+        return from_download(a, dlm, props_of, to_m, to_wgs)
     is_kat = lambda name, props: name == "nfl" and (props is None or str(props.get("ns")) == "41")  # noqa: E731
     is_bm = lambda name, props: re.search(r"geb(ae|ä)ude", name, re.I) is not None  # noqa: E731
 
@@ -362,7 +368,62 @@ def main():
         print("Zu viele Ausfälle bei basemap.at – nur Katastermappe", flush=True)
         bm_pieces = []
 
-    kat = stitch(kat_pieces)
+    finish(a, stitch(kat_pieces), gst_pieces, stitch(bm_pieces), dlm, props_of, to_wgs, started)
+
+
+def read_seq(path, to_m):
+    """GeoJSONSeq (gzip oder nicht) → [(Polygon in EPSG:3035, Eigenschaften)]."""
+    from shapely.geometry import Polygon
+    from shapely.validation import make_valid
+
+    opener = gzip.open if path.endswith(".gz") else open
+    out = []
+    with opener(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip().lstrip("\x1e")
+            if not line:
+                continue
+            feat = json.loads(line)
+            for rings in polygons_of(feat.get("geometry") or {"type": ""}):
+                if not rings or len(rings[0]) < 4:
+                    continue
+                conv = []
+                for r in rings:
+                    xs, ys = to_m.transform([p[0] for p in r], [p[1] for p in r])
+                    conv.append(list(zip(xs, ys)))
+                try:
+                    g = make_valid(Polygon(conv[0], [r for r in conv[1:] if len(r) >= 4]))
+                except Exception:
+                    continue
+                for part in getattr(g, "geoms", [g]):
+                    if part.geom_type == "Polygon" and part.area > 2:
+                        out.append((part, feat.get("properties") or {}))
+    return out
+
+
+def from_download(a, dlm, props_of, to_m, to_wgs):
+    started = time.time()
+    kat = [g for g, _ in read_seq(a.dkm_nfl, to_m)]
+    gst = []
+    if a.dkm_gst:
+        for g, pr in read_seq(a.dkm_gst, to_m):
+            kg = str(pr.get("KG", pr.get("kg", ""))).strip()
+            gnr = str(pr.get("GNR", pr.get("gnr", ""))).strip()
+            if gnr:
+                gst.append((g, f"{kg}/{gnr}"))
+    print(f"Katastermappe (Download): {len(kat)} Gebäudeflächen, {len(gst)} Grundstücke, {time.time() - started:.0f} s", flush=True)
+    if not kat:
+        print("Keine Gebäude im Download für diese Zelle – DLM-Grundrisse unverändert", flush=True)
+        shutil.copyfile(a.src, a.dst)
+        return
+    finish(a, kat, gst, [], dlm, props_of, to_wgs, started)
+
+
+def finish(a, kat, gst_pieces, bm, dlm, props_of, to_wgs, started):
+    from shapely.geometry import mapping
+    from shapely.ops import transform as shp_transform
+    from shapely.strtree import STRtree
+
     n_before = len(kat)
     kat = join_split(kat, gst_pieces)
     print(f"Katastermappe: {n_before - len(kat)} geteilte Gebäude verbunden", flush=True)
@@ -372,7 +433,6 @@ def main():
     except Exception as err:  # Absicherung: lieber ungeteilte Grundrisse als gar keine
         print(f"Verbinden laut DLM übersprungen: {err}", flush=True)
     print(f"Katastermappe: {n_before - len(kat)} weitere Teile laut DLM verbunden", flush=True)
-    bm = stitch(bm_pieces)
     outlines = current_outlines(kat, bm)
     print(f"Katastermappe {len(kat)}, basemap {len(bm)} → aktuelle Grundrisse {len(outlines)}", flush=True)
 

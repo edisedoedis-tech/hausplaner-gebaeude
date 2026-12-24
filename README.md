@@ -130,3 +130,9 @@ sich auf ≥ 1 m, liegen je zu ≥ 60 % im selben DLM-Umriss und füllen ihn gem
 Zellen kommen unverändert aus dem Basislauf (Lauf-ID, Standard: letzter veröffentlichter Komplettlauf), danach wird
 veröffentlicht. Liefert die Katastermappe für eine Zelle keine Grundrisse, bleibt sie wie im Basislauf.
 
+**Katastermappe als Download (seit 24.12.2026):** Die Kartenkacheln von Katastermappe und basemap.at sperren
+GitHub-Server inzwischen weitgehend. Der Job „dkm“ lädt deshalb die Stichtagsdaten der Katastermappe je Bundesland
+als Shapefile-ZIP von data.bev.gv.at (Eingabe „bundeslaender“, Standard Oberoesterreich), nimmt alle Gebäudeflächen
+(NFL, NS = 41) und Grundstücke (GST) und schneidet sie je Zelle aus. `footprints.py --dkm-nfl … --dkm-gst …` rechnet
+damit ohne Netzabrufe; Höhe, Traufe, Dachform und Firstrichtung werden dann je Kataster-Umriss gemessen.
+

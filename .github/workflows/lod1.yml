@@ -20,6 +20,10 @@ on:
         description: "Optional bei Testkacheln/einzelnen Orten: eigene Punkte „Breite,Länge; …“ (einzelne Orte: Standard Wels und Vöcklabruck)"
         required: false
         default: ""
+      bundeslaender:
+        description: "Katastermappe als Download (statt Kartenkacheln) für diese Bundesländer, z. B. „Oberoesterreich Salzburg“; leer = Kacheln"
+        required: false
+        default: "Oberoesterreich"
       basis:
         description: "Nur bei einzelnen Orten: Lauf-ID, dessen Ergebnisse für alle anderen Zellen übernommen werden (zuletzt veröffentlichter Komplettlauf)"
         required: false
@@ -92,11 +96,73 @@ jobs:
           path: prep
           retention-days: 5
 
+  # Katastermappe als Download (BEV-Stichtagsdaten, Shapefiles je Katastralgemeinde): Gebäude (NFL, NS = 41) und
+  # Grundstücke je Zelle ausschneiden. Kommt von data.bev.gv.at wie DLM und Laserscan – ohne die Kartenkacheln, die
+  # GitHub-Server inzwischen sperren.
+  dkm:
+    needs: plan
+    if: github.event.inputs.bundeslaender != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - run: (sudo apt-get update -qq || true) && sudo apt-get install -y -qq gdal-bin unzip
+      - name: Katastermappe laden und je Zelle ausschneiden
+        env:
+          CELLS: ${{ needs.plan.outputs.cells }}
+          BL: ${{ github.event.inputs.bundeslaender }}
+        run: |
+          set -e
+          mkdir -p dkm out
+          for LAND in $BL; do
+            URL=""
+            for D in 20261001 20260401 20251001 20250401 20241001; do
+              U="https://data.bev.gv.at/download/Kataster/shp/$D/KAT_DKM_${LAND}_SHP_$D.zip"
+              if curl -sfI "$U" > /dev/null; then URL="$U"; break; fi
+            done
+            if [ -z "$URL" ]; then echo "Kein Download für $LAND gefunden"; continue; fi
+            echo "Lade $URL"
+            curl -fL --retry 5 --retry-delay 20 -o "dkm/$LAND.zip" "$URL"
+            ls -la dkm
+            unzip -q -o "dkm/$LAND.zip" -d "dkm/$LAND"
+            rm "dkm/$LAND.zip"
+            # verschachtelte ZIPs (je Katastralgemeinde) auspacken
+            find "dkm/$LAND" -iname '*.zip' -print0 | while IFS= read -r -d '' Z; do unzip -q -o "$Z" -d "${Z%.zip}" && rm "$Z"; done
+            echo "NFL: $(find "dkm/$LAND" -iname '*NFL*.shp' | wc -l) Dateien, GST: $(find "dkm/$LAND" -iname '*GST*.shp' | wc -l) Dateien"
+            find "dkm/$LAND" -iname '*NFL*.shp' | head -1 | xargs -r ogrinfo -so -al | head -30
+          done
+
+          find dkm -iname '*NFL*.shp' | while read F; do
+            ogr2ogr -update -append -f GPKG all.gpkg "$F" -nln nfl -where "NS = 41" -t_srs EPSG:3035 -nlt PROMOTE_TO_MULTI -skipfailures 2>/dev/null || echo "übersprungen: $F"
+          done
+          find dkm -iname '*GST*.shp' | while read F; do
+            ogr2ogr -update -append -f GPKG all.gpkg "$F" -nln gst -t_srs EPSG:3035 -nlt PROMOTE_TO_MULTI -skipfailures 2>/dev/null || echo "übersprungen: $F"
+          done
+          ogrinfo -so all.gpkg nfl | grep -iE "feature count|extent"
+          ogrinfo -so all.gpkg gst | grep -iE "feature count|extent"
+          echo "$CELLS" | python3 -c "import json,sys; [print(c['cell']) for c in json.load(sys.stdin)]" > cells.txt
+          while read CELL; do
+            E=${CELL#E}; E=${E%N*}; N=${CELL#*N}
+            for L in nfl gst; do
+              ogr2ogr -f GeoJSONSeq -lco COORDINATE_PRECISION=7 -spat $((E-300)) $((N-300)) $((E+50300)) $((N+50300)) /vsistdout/ all.gpkg $L | gzip -6 > "out/$CELL.$L.geojsons.gz"
+            done
+            echo "$CELL: $(zcat out/$CELL.nfl.geojsons.gz | wc -l) Gebäude, $(zcat out/$CELL.gst.geojsons.gz | wc -l) Grundstücke"
+            # Zellen ohne Gebäude im Download (anderes Bundesland) nicht mitgeben
+            if [ "$(zcat out/$CELL.nfl.geojsons.gz | wc -l)" -lt 100 ]; then rm -f out/$CELL.*; fi
+          done < cells.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dkm
+          path: out
+          retention-days: 5
+          if-no-files-found: warn
+
   # Grundrisse getrennt und mit wenigen gleichzeitigen Zellen: Im Dezember-Lauf holten 20 Zellen auf einmal
   # (160 Abrufe gleichzeitig) – die Kacheldienste bremsten so stark, dass 45 von 55 Zellen nach 150 min ohne Ergebnis
   # abbrachen. Einzeln braucht eine Zelle etwa 30 min.
   footprints:
-    needs: [plan, prep]
+    needs: [plan, prep, dkm]
+    if: always() && needs.prep.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     continue-on-error: true
@@ -112,10 +178,21 @@ jobs:
         with:
           name: buildings
           path: prep
-      - name: Grundrisse ${{ matrix.cell }} (Katastermappe + basemap.at)
+      - name: Katastermappe aus dem Download holen
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: dkm
+          path: dkm
+      - name: Grundrisse ${{ matrix.cell }} (Katastermappe – Download oder Kacheln)
         run: |
           mkdir -p fp
-          timeout 130m python3 scripts/footprints.py "prep/${{ matrix.cell }}.geojsons.gz" "fp/${{ matrix.cell }}.fp.geojsons.gz"
+          C="${{ matrix.cell }}"
+          if [ -s "dkm/$C.nfl.geojsons.gz" ]; then
+            timeout 60m python3 scripts/footprints.py "prep/$C.geojsons.gz" "fp/$C.fp.geojsons.gz" --dkm-nfl "dkm/$C.nfl.geojsons.gz" --dkm-gst "dkm/$C.gst.geojsons.gz"
+          else
+            timeout 130m python3 scripts/footprints.py "prep/$C.geojsons.gz" "fp/$C.fp.geojsons.gz"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: fp-${{ matrix.cell }}
