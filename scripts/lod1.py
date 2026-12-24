@@ -26,6 +26,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from lod1_core import analyse, polygon_mask  # noqa: E402
 
+SMALL_AREA = 25.0  # m², Nebengebäude
+SMALL_MAX_HEIGHT = 3.0  # m
+
 BLOCK = 1000.0  # m, Lesefenster
 CELL = 50000.0
 
@@ -173,6 +176,12 @@ def main():
                 lon, lat = to_wgs.transform(cx, cy)
                 rings_wgs = [[[round(x, 7), round(y, 7)] for x, y in r] for r in rings_src]
                 if res and not res.get("low"):
+                    # Gartenhütten (unter 25 m²) höchstens 3 m: höhere Werte kommen meist von Bäumen über der Hütte
+                    o = np.asarray(rings[0])
+                    area = 0.5 * abs(float(np.dot(o[:, 0], np.roll(o[:, 1], 1)) - np.dot(o[:, 1], np.roll(o[:, 0], 1))))
+                    if area < SMALL_AREA and res["hmax"] > SMALL_MAX_HEIGHT:
+                        res = {**res, "hmax": SMALL_MAX_HEIGHT, "eaves": min(res["eaves"], SMALL_MAX_HEIGHT if res["roof"] == 0 else SMALL_MAX_HEIGHT - 1.0)}
+                        stats["klein"] = stats.get("klein", 0) + 1
                     rec = [res["hmax"], res["eaves"], dlm[2], ground, lon, lat, rings_wgs, res["roof"], res["az"], 1]
                     stats["lod"] += 1
                 else:
