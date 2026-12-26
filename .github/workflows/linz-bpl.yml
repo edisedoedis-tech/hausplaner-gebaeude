@@ -1,6 +1,7 @@
-name: Bebauungspläne OÖ (Linz, Steyr, Leonding – Open Data)
+name: Bebauungspläne OÖ und Salzburg (Open Data)
 
-# Lädt die Bebauungsplan-Daten von Linz, Steyr (data.gv.at) und Leonding (ArcGIS Online), wandelt nach GeoJSON (WGS84)
+# Lädt die Bebauungsplan-Daten von Linz, Steyr (data.gv.at), Leonding (ArcGIS Online) und der Stadt Salzburg (WFS),
+# prüft den SAGIS-Widmungsdienst des Landes Salzburg, wandelt nach GeoJSON (WGS84)
 # und legt sie im Repository unter data/<stadt>/ ab (nicht auf GitHub Pages, die Gebäudekacheln bleiben unberührt).
 on:
   workflow_dispatch:
@@ -17,11 +18,13 @@ jobs:
       - run: python3 scripts/linz_bpl.py
       - run: python3 scripts/ooe_bpl.py steyr leonding
         continue-on-error: true
+      - run: python3 scripts/sbg.py sagis stadt
+        continue-on-error: true
       - name: Ergebnis ins Repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data
           git diff --cached --quiet && { echo "keine Änderung"; exit 0; }
-          git commit -m "Bebauungspläne OÖ aktualisiert (Open Data Linz, Steyr, Leonding)"
+          git commit -m "Bebauungspläne OÖ und Salzburg aktualisiert (Open Data)"
           git pull --rebase origin main && git push origin HEAD:main
