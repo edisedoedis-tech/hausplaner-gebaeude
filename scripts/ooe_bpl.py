@@ -1,0 +1,184 @@
+"""Bebauungspläne weiterer OÖ-Städte (Open Data) laden: Steyr (data.gv.at, Shapefile) und Leonding (ArcGIS Online).
+
+Schreibt Rohdaten (GeoJSON, WGS84) und Aufbau (schema.txt) nach data/<stadt>/ und, sobald die Felder bekannt sind,
+die kompakte Fassung bpl.json für die App (gleiches Format wie data/linz/bpl.json).
+Aufruf: python3 scripts/ooe_bpl.py [steyr|leonding ...]
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+UA = {"User-Agent": "hausplaner-gebaeude (github actions)"}
+LEONDING_APP = "bdcd9589a8a14e8ea16948f4a67f606a"
+
+
+def get(url, binary=False):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=180) as r:
+        data = r.read()
+    return data if binary else data.decode("utf-8", "replace")
+
+
+def get_json(url):
+    return json.loads(get(url))
+
+
+def urls_in(obj):
+    if isinstance(obj, dict):
+        return [u for v in obj.values() for u in urls_in(v)]
+    if isinstance(obj, list):
+        return [u for v in obj for u in urls_in(v)]
+    return [obj] if isinstance(obj, str) and obj.startswith("http") else []
+
+
+def ogr_schema(path):
+    info = subprocess.run(["ogrinfo", "-so", "-al", path], capture_output=True, text=True).stdout
+    sample = subprocess.run(["ogrinfo", "-al", "-geom=NO", "-where", "FID < 12", path], capture_output=True, text=True).stdout
+    return info, sample
+
+
+# ---------------------------------------------------------------- Steyr (data.gv.at)
+def steyr():
+    out = "data/steyr"
+    work = "/tmp/steyr_bpl"
+    os.makedirs(out, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
+    links = []
+    for url in [
+        "https://www.data.gv.at/api/hub/search/search?q=Plandokumentsgrenzen%20Steyr&filter=dataset&limit=20",
+        "https://www.data.gv.at/api/hub/search/search?q=Bebauungsplan%20Steyr&filter=dataset&limit=20",
+        "https://www.data.gv.at/katalog/api/3/action/package_search?q=Plandokumentsgrenzen%20Steyr",
+        "https://data.europa.eu/api/hub/search/search?q=Plandokumentsgrenzen%20Steyr&filter=dataset&limit=20",
+    ]:
+        try:
+            j = get_json(url)
+        except Exception as e:  # noqa: BLE001
+            print("  –", url, e)
+            continue
+        found = [u for u in urls_in(j) if re.search(r"\.(zip|shp|geojson|json)(\?|$)", u, re.I) and re.search(r"steyr|plandok", u, re.I)]
+        print(url, "→", len(found))
+        for u in found:
+            print("   ", u)
+        links += found
+        if found:
+            break
+    if not links:
+        sys.exit("Steyr: keine Download-Adresse gefunden")
+    for u in sorted(set(links)):
+        fn = os.path.join(work, re.sub(r"[^A-Za-z0-9._-]", "_", u.split("?")[0].rsplit("/", 1)[-1]))
+        print("lade", u)
+        with open(fn, "wb") as f:
+            f.write(get(u, binary=True))
+        if fn.lower().endswith(".zip"):
+            subprocess.run(["unzip", "-o", "-q", fn, "-d", work], check=False)
+    srcs = [os.path.join(dp, f) for dp, _, fs in os.walk(work) for f in fs if f.lower().endswith((".shp", ".geojson"))]
+    if not srcs:
+        sys.exit("Steyr: keine Geodaten im Download")
+    src = max(srcs, key=os.path.getsize)
+    info, sample = ogr_schema(src)
+    with open(os.path.join(out, "schema.txt"), "w") as f:
+        f.write("Quelle: " + "\n        ".join(sorted(set(links))) + "\n\n" + info + "\n\nBeispiele:\n" + sample[:30000])
+    print(info)
+    print(sample[:10000])
+    raw = os.path.join(out, "roh.geojson")
+    if os.path.exists(raw):
+        os.remove(raw)
+    subprocess.run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", "-lco", "RFC7946=YES", raw, src], check=True)
+    print("geschrieben:", raw, os.path.getsize(raw) // 1024, "kB")
+
+
+# ---------------------------------------------------------------- Leonding (ArcGIS Online)
+def arcgis_item(item):
+    return get_json(f"https://www.arcgis.com/sharing/rest/content/items/{item}/data?f=json")
+
+
+def leonding():
+    out = "data/leonding"
+    os.makedirs(out, exist_ok=True)
+    app = arcgis_item(LEONDING_APP)
+    webmap = (app.get("map") or {}).get("itemId") or app.get("values", {}).get("webmap")
+    print("Web-App → Karte:", webmap)
+    wm = arcgis_item(webmap)
+    log = [f"Web-App {LEONDING_APP}, Karte {webmap}"]
+    layers = []
+
+    def walk(lst):
+        for lyr in lst or []:
+            if lyr.get("url"):
+                layers.append((lyr.get("title") or lyr.get("id"), lyr["url"], lyr.get("layerType")))
+            walk(lyr.get("layers"))
+
+    walk(wm.get("operationalLayers"))
+    for title, url, typ in layers:
+        log.append(f"- {title} | {typ} | {url}")
+    print("\n".join(log))
+    saved = []
+    for title, url, _ in layers:
+        # MapServer/FeatureServer ohne Ebene: alle Ebenen abfragen
+        targets = [url] if re.search(r"/(Feature|Map)Server/\d+$", url) else []
+        if not targets:
+            try:
+                meta = get_json(url.rstrip("/") + "?f=json")
+                targets = [f"{url.rstrip('/')}/{l['id']}" for l in meta.get("layers", []) if l.get("type", "Feature Layer") == "Feature Layer"]
+            except Exception as e:  # noqa: BLE001
+                log.append(f"  {url}: {e}")
+                continue
+        for t in targets:
+            try:
+                meta = get_json(t + "?f=json")
+            except Exception as e:  # noqa: BLE001
+                log.append(f"  {t}: {e}")
+                continue
+            fields = ", ".join(f"{f['name']}:{f['type'].replace('esriFieldType', '')}" for f in meta.get("fields", []) or [])
+            log.append(f"  Ebene {t} „{meta.get('name')}“ ({meta.get('geometryType')}) Felder: {fields}")
+            if meta.get("geometryType") != "esriGeometryPolygon":
+                continue
+            feats = []
+            offset = 0
+            while True:
+                q = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "outSR": 4326, "f": "geojson",
+                                            "resultOffset": offset, "resultRecordCount": 1000})
+                try:
+                    page = get_json(f"{t}/query?{q}")
+                except Exception as e:  # noqa: BLE001
+                    log.append(f"    Abfrage: {e}")
+                    break
+                got = page.get("features", [])
+                feats += got
+                if len(got) < 1000 or not page.get("exceededTransferLimit", len(got) == 1000):
+                    break
+                offset += len(got)
+            name = re.sub(r"[^a-z0-9]+", "_", (meta.get("name") or "ebene").lower()).strip("_")
+            fn = os.path.join(out, f"roh_{name}.geojson")
+            with open(fn, "w") as f:
+                json.dump({"type": "FeatureCollection", "features": feats}, f, ensure_ascii=False)
+            log.append(f"    {len(feats)} Flächen → {fn}")
+            if feats:
+                log.append("    Beispiel: " + json.dumps(feats[0].get("properties"), ensure_ascii=False)[:800])
+            saved.append(fn)
+    with open(os.path.join(out, "schema.txt"), "w") as f:
+        f.write("\n".join(log) + "\n")
+    print("\n".join(log[-40:]))
+    if not saved:
+        sys.exit("Leonding: keine Flächen-Ebene gefunden")
+
+
+if __name__ == "__main__":
+    which = sys.argv[1:] or ["steyr", "leonding"]
+    failed = []
+    for w in which:
+        try:
+            {"steyr": steyr, "leonding": leonding}[w]()
+        except SystemExit as e:
+            print(e)
+            failed.append(w)
+        except Exception as e:  # noqa: BLE001
+            print(w, "Fehler:", e)
+            failed.append(w)
+    if failed and len(failed) == len(which):
+        sys.exit(1)
