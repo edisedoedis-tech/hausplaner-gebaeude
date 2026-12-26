@@ -295,6 +295,15 @@ jobs:
               python3 scripts/lod1.py "$f" "res/$CELL.jsonl.gz" --cell "$CELL" --no-raster
             fi
           done
+      # Alle Zellen dieses Stands als ein Artefakt: spätere Läufe „einzelne Orte“ können diesen Lauf als Basis nehmen
+      # (die Artefakte des Basislaufs verfallen nach einigen Tagen bis 30 Tagen)
+      - name: Alle Zellen als Basis für spätere Läufe sichern
+        if: needs.plan.outputs.full == 'true' || needs.plan.outputs.partial == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-all
+          path: res/*.jsonl.gz
+          retention-days: 30
       - name: Kacheln bauen
         run: |
           python3 scripts/build_tiles.py --records site "$(cat prep/label.txt) + ALS DOM/DGM 1 m (LoD1, Dachform)" "res/*.jsonl.gz"
