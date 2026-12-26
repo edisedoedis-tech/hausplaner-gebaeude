@@ -1,0 +1,1522 @@
+{
+ "service": "https://service.salzburg.gv.at/arcgis/rest/services/OGD/OGD_Raumordnung_Land_Salzburg/MapServer",
+ "copyright": "",
+ "description": "",
+ "layers": [
+  {
+   "id": 14,
+   "name": "Grüngürtel Stadt Salzburg und Umgebungsgemeinden",
+   "parent": -1
+  },
+  {
+   "id": 13,
+   "name": "Lückenschließung im Grünland",
+   "parent": -1
+  },
+  {
+   "id": 12,
+   "name": "Beschriftung Widmung",
+   "parent": -1
+  },
+  {
+   "id": 11,
+   "name": "Stadt- und Ortskernabgrenzung",
+   "parent": -1
+  },
+  {
+   "id": 9,
+   "name": "Regionalverbände",
+   "parent": -1
+  },
+  {
+   "id": 8,
+   "name": "Planungsregionen",
+   "parent": -1
+  },
+  {
+   "id": 7,
+   "name": "Alpine Ruhezone",
+   "parent": -1
+  },
+  {
+   "id": 6,
+   "name": "Kennzeichnungen",
+   "parent": -1
+  },
+  {
+   "id": 5,
+   "name": "Planfreistellungen",
+   "parent": -1
+  },
+  {
+   "id": 4,
+   "name": "Widmungen",
+   "parent": -1
+  },
+  {
+   "id": 3,
+   "name": "FWPONLINE2500",
+   "parent": -1
+  },
+  {
+   "id": 141,
+   "name": "Boundary2500",
+   "parent": 3
+  },
+  {
+   "id": 142,
+   "name": "Footprint2500",
+   "parent": 3
+  },
+  {
+   "id": 139,
+   "name": "Image",
+   "parent": 3
+  },
+  {
+   "id": 143,
+   "name": "FWPONLINE5000",
+   "parent": -1
+  },
+  {
+   "id": 15,
+   "name": "Grenze",
+   "parent": 143
+  },
+  {
+   "id": 16,
+   "name": "Footprint",
+   "parent": 143
+  },
+  {
+   "id": 17,
+   "name": "Bild",
+   "parent": 143
+  },
+  {
+   "id": 1,
+   "name": "Dauersiedlungsraum",
+   "parent": -1
+  },
+  {
+   "id": 18,
+   "name": "Vorrangzonen Windenergie",
+   "parent": -1
+  }
+ ],
+ "checked": "2026-12-26",
+ "details": {
+  "12": {
+   "name": "Beschriftung Widmung",
+   "type": "Feature Layer",
+   "geometryType": "esriGeometryPolygon",
+   "fields": [
+    [
+     "OBJECTID",
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Typname",
+     "Widmungskategorie",
+     "esriFieldTypeString"
+    ],
+    [
+     "Zusatztext",
+     "Zusatztext",
+     "esriFieldTypeString"
+    ],
+    [
+     "Hgb_Qm",
+     "Verkaufsfläche m²",
+     "esriFieldTypeString"
+    ],
+    [
+     "GemNr",
+     "Gemeindenummer",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "BefrDat",
+     "Befristungsdatum",
+     "esriFieldTypeDate"
+    ],
+    [
+     "Fristverl",
+     "Befristungsdatum bei Verlängerung",
+     "esriFieldTypeDate"
+    ],
+    [
+     "Fw_Typname",
+     "Folgewidmung",
+     "esriFieldTypeString"
+    ],
+    [
+     "Zimmer",
+     "Zimmeranzahl Beherbergungsgroßbetrieb",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "BefrStat",
+     "Befristungsstatus",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Betten",
+     "Anzahl Betten",
+     "esriFieldTypeSmallInteger"
+    ],
+    [
+     "Nr_BG_HG",
+     "Index für BG und HG Flächen",
+     "esriFieldTypeString"
+    ],
+    [
+     "Bef_Index",
+     "Indes für befristete Flächen",
+     "esriFieldTypeString"
+    ],
+    [
+     "SHAPE",
+     "SHAPE",
+     "esriFieldTypeGeometry"
+    ],
+    [
+     "SHAPE.STArea()",
+     "SHAPE.STArea()",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "SHAPE.STLength()",
+     "SHAPE.STLength()",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "renderer": {
+    "type": "uniqueValue",
+    "field1": "Typname",
+    "values": [
+     [
+      "BARW",
+      "BARW - Reine Wohngebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAEW",
+      "BAEW - Erweiterte Wohngebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAFW",
+      "BAFW - Förderbarer Wohnbau",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAKG",
+      "BAKG - Kerngebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BALK",
+      "BALK - Ländliche Kerngebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BADG",
+      "BADG - Dorfgebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BABE",
+      "BABE - Betriebsgebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAGG",
+      "BAGG - Gewerbegebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAIG",
+      "BAIG - Industriegebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAZG",
+      "BAZG - Zweiteonungsgebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAHV",
+      "BAHV - Verbrauchermärkte",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAHC",
+      "BAHC - C+C Märkte",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAHF",
+      "BAHF - Fachmärkte",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAHB",
+      "BAHB - Bau-, Möbel- oder Gartenmärkte",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BAHE",
+      "BAHE - Einkaufszentren",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BABG",
+      "BABG - Gebiete für Beherbergungsgebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "BASF",
+      "BASF - Sonderflächen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VEGM",
+      "VEGM - Wichtige Verkehrsflächen der Gemeinde",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VEBL",
+      "VEBL - Bundes- und Landesstraßen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VESO",
+      "VESO - Sonstige Straßen von überörtlicher Bedeutung",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VEPP",
+      "VEPP - Verkehrsflächen - Parkplätze",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VEEB",
+      "VEEB - Eisenbahnen und deren Betriebsanlagen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "VEFP",
+      "VEFP - Flugplätze",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLLG",
+      "GLLG - Ländliche Gebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLKG",
+      "GLKG - Kleingartengebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLEG",
+      "GLEG - Erholungsgebiete",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLCA",
+      "GLCA - Campingplätze",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLSP",
+      "GLSP - Gebiete für Sportanlagen, Spielplätze, Freibäder",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLSC",
+      "GLSC - Schipisten",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLMG",
+      "GLMG - Materialgewinnungsstätten und dazugehörige Materiallagerstätten",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLFH",
+      "GLFH - Friedhöfe",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLGG",
+      "GLGG - Größere Gewässer",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLOL",
+      "GLOL - Ödland",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLIM",
+      "GLIM - Immisionsschutzstreifen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLGB",
+      "GLGB - Abstandsflächen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLLP",
+      "GLLP - Lagerplätze",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLAP",
+      "GLAP - Ablagerungsplätze",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLSA",
+      "GLSA - Solaranlagen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLWA",
+      "GLWA - Windkraftanlage",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "GLSO",
+      "GLSO - Sonstige nicht als Bauland oder Verkehrsflächen ausgewiesene Flächen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ],
+     [
+      "UNNU",
+      "UNNU - Unterschiedliche Nutzungsarten und Widmungen für übereinander liegende Ebenen",
+      [
+       240,
+       240,
+       240,
+       0
+      ]
+     ]
+    ]
+   },
+   "maxRecordCount": 50000,
+   "probes": {
+    "Salzburg Riedenburg": [
+     {
+      "OBJECTID": 4763,
+      "Typname": "GLEG",
+      "Zusatztext": " ",
+      "Hgb_Qm": "0",
+      "GemNr": 50101,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": null,
+      "Zimmer": 0,
+      "BefrStat": null,
+      "Betten": null,
+      "Nr_BG_HG": null,
+      "Bef_Index": null,
+      "SHAPE.STArea()": 844828.499166465,
+      "SHAPE.STLength()": 12865.383774695752
+     }
+    ],
+    "Seekirchen": [
+     {
+      "OBJECTID": 7316,
+      "Typname": "BARW",
+      "Zusatztext": "L",
+      "Hgb_Qm": " ",
+      "GemNr": 50339,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 59793.69401675,
+      "SHAPE.STLength()": 1073.5999966556603
+     }
+    ],
+    "Saalfelden": [
+     {
+      "OBJECTID": 9989,
+      "Typname": "VEGM",
+      "Zusatztext": " ",
+      "Hgb_Qm": " ",
+      "GemNr": 50619,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 160122.035529135,
+      "SHAPE.STLength()": 43864.35894530179
+     }
+    ],
+    "Hallein": [
+     {
+      "OBJECTID": 40708,
+      "Typname": "VEGM",
+      "Zusatztext": " ",
+      "Hgb_Qm": " ",
+      "GemNr": 50205,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 19525.51820084,
+      "SHAPE.STLength()": 2883.247376340096
+     }
+    ]
+   }
+  },
+  "6": {
+   "name": "Kennzeichnungen",
+   "type": "Feature Layer",
+   "geometryType": "esriGeometryPolygon",
+   "fields": [
+    [
+     "OBJECTID",
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Typname",
+     "Typname",
+     "esriFieldTypeString"
+    ],
+    [
+     "Zusatztext",
+     "Zusatztext",
+     "esriFieldTypeString"
+    ],
+    [
+     "GemNr",
+     "GemNr",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Bef_Index",
+     "Bef_Index",
+     "esriFieldTypeString"
+    ],
+    [
+     "BefrStat",
+     "BefrStat",
+     "esriFieldTypeSmallInteger"
+    ],
+    [
+     "SHAPE",
+     "SHAPE",
+     "esriFieldTypeGeometry"
+    ],
+    [
+     "SHAPE.STArea()",
+     "SHAPE.STArea()",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "SHAPE.STLength()",
+     "SHAPE.STLength()",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "renderer": {
+    "type": "uniqueValue",
+    "field1": "Typname",
+    "values": [
+     [
+      "KZAG",
+      "Aufschließungsgebiete und Aufschließungszonen",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZHI",
+      "Aufschließungskennzeichnung bei weitgehend bebauten Flächen",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZFA",
+      "Flächen für Apartmenthäuser",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZFH",
+      "Flächen für Apartmenthotels",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZEH",
+      "Flächen für Einzelhandelsnutzungen im Betriebsgebiet und Gewerbebetrieb",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZWH",
+      "Flächen für förderbare Mietwohnbauten oder Wohnheime mit Handelsnutzungen ",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZSA",
+      "Flächen für Solaranlagen",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "LUGL",
+      "Lücken im Grünland",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZOK",
+      "Stadt- und Ortskernbereich",
+      [
+       0,
+       0,
+       0,
+       255
+      ]
+     ],
+     [
+      "VOFW",
+      "Vorbehaltsflächen für den förderbaren Miet- und Eigentumswohnbau",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "VOFL",
+      "Vorbehaltsflächen für kommunale ZWecke",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "KZSV",
+      "Seveso Auswirkungsbereich",
+      [
+       0,
+       0,
+       0,
+       255
+      ]
+     ],
+     [
+      "KZGZ",
+      "Zonierung im Gewerbegebiet",
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     [
+      "BSZW",
+      "Zweitwohnung-Beschränkungsgebiete",
+      [
+       255,
+       115,
+       223,
+       255
+      ]
+     ]
+    ]
+   },
+   "maxRecordCount": 50000,
+   "probes": {
+    "Salzburg Riedenburg": [
+     {
+      "OBJECTID": 73,
+      "Typname": "BSZW",
+      "Zusatztext": " ",
+      "GemNr": 50101,
+      "Bef_Index": null,
+      "BefrStat": null,
+      "SHAPE.STArea()": 65685091.60387396,
+      "SHAPE.STLength()": 48696.784910905415
+     }
+    ],
+    "Seekirchen": [
+     {
+      "OBJECTID": 794,
+      "Typname": "KZHI",
+      "Zusatztext": "L",
+      "GemNr": 50339,
+      "Bef_Index": " ",
+      "BefrStat": 0,
+      "SHAPE.STArea()": 59793.69401675,
+      "SHAPE.STLength()": 1073.5999966556603
+     }
+    ],
+    "Saalfelden": null,
+    "Hallein": [
+     {
+      "OBJECTID": 6026,
+      "Typname": "BSZW",
+      "Zusatztext": " ",
+      "GemNr": 50205,
+      "Bef_Index": " ",
+      "BefrStat": 1,
+      "SHAPE.STArea()": 27009139.097651884,
+      "SHAPE.STLength()": 37291.76094407325
+     },
+     {
+      "OBJECTID": 6030,
+      "Typname": "KZOK",
+      "Zusatztext": " ",
+      "GemNr": 50205,
+      "Bef_Index": " ",
+      "BefrStat": 0,
+      "SHAPE.STArea()": 217755.60181359,
+      "SHAPE.STLength()": 3460.846524278037
+     }
+    ]
+   }
+  },
+  "4": {
+   "name": "Widmungen",
+   "type": "Feature Layer",
+   "geometryType": "esriGeometryPolygon",
+   "fields": [
+    [
+     "OBJECTID",
+     "OBJECTID",
+     "esriFieldTypeOID"
+    ],
+    [
+     "Typname",
+     "Widmungskategorie",
+     "esriFieldTypeString"
+    ],
+    [
+     "Zusatztext",
+     "Zusatztext",
+     "esriFieldTypeString"
+    ],
+    [
+     "Hgb_Qm",
+     "Verkaufsfläche m²",
+     "esriFieldTypeString"
+    ],
+    [
+     "GemNr",
+     "Gemeindenummer",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "BefrDat",
+     "Befristungsdatum",
+     "esriFieldTypeDate"
+    ],
+    [
+     "Fristverl",
+     "Befristungsdatum bei Verlängerung",
+     "esriFieldTypeDate"
+    ],
+    [
+     "Fw_Typname",
+     "Folgewidmung",
+     "esriFieldTypeString"
+    ],
+    [
+     "Zimmer",
+     "Zimmeranzahl Beherbergungsgroßbetrieb",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "BefrStat",
+     "Befristungsstatus",
+     "esriFieldTypeInteger"
+    ],
+    [
+     "Betten",
+     "Anzahl Betten",
+     "esriFieldTypeSmallInteger"
+    ],
+    [
+     "Nr_BG_HG",
+     "Index für BG und HG Flächen",
+     "esriFieldTypeString"
+    ],
+    [
+     "Bef_Index",
+     "Indes für befristete Flächen",
+     "esriFieldTypeString"
+    ],
+    [
+     "SHAPE",
+     "SHAPE",
+     "esriFieldTypeGeometry"
+    ],
+    [
+     "SHAPE.STArea()",
+     "SHAPE.STArea()",
+     "esriFieldTypeDouble"
+    ],
+    [
+     "SHAPE.STLength()",
+     "SHAPE.STLength()",
+     "esriFieldTypeDouble"
+    ]
+   ],
+   "renderer": {
+    "type": "uniqueValue",
+    "field1": "Typname",
+    "values": [
+     [
+      "BARW",
+      "Reine Wohngebiete",
+      [
+       255,
+       217,
+       0,
+       255
+      ]
+     ],
+     [
+      "BAEW",
+      "Erweiterte Wohngebiete",
+      [
+       255,
+       133,
+       15,
+       255
+      ]
+     ],
+     [
+      "BAFW",
+      "Förderbarer Wohnbau",
+      [
+       204,
+       153,
+       102,
+       255
+      ]
+     ],
+     [
+      "BAKG",
+      "Kerngebiete",
+      [
+       255,
+       66,
+       64,
+       255
+      ]
+     ],
+     [
+      "BALK",
+      "Ländliche Kerngebiete",
+      [
+       199,
+       191,
+       181,
+       255
+      ]
+     ],
+     [
+      "BADG",
+      "Dorfgebiete",
+      [
+       235,
+       179,
+       0,
+       255
+      ]
+     ],
+     [
+      "BABE",
+      "Betriebsgebiete",
+      [
+       242,
+       224,
+       255,
+       255
+      ]
+     ],
+     [
+      "BAGG",
+      "Gewerbegebiete",
+      [
+       252,
+       166,
+       237,
+       255
+      ]
+     ],
+     [
+      "BAIG",
+      "Industriegebiete",
+      [
+       247,
+       82,
+       237,
+       255
+      ]
+     ],
+     [
+      "BAZG",
+      "Zweitwohnungsgebiete",
+      [
+       255,
+       219,
+       222,
+       255
+      ]
+     ],
+     [
+      "BAHF",
+      "Gebiete für Handelsgroßbetriebe",
+      [
+       255,
+       179,
+       184,
+       255
+      ]
+     ],
+     [
+      "BAHE",
+      "Gebiete für Handelsgroßbetriebe",
+      [
+       255,
+       179,
+       184,
+       255
+      ]
+     ],
+     [
+      "BAHV",
+      "Gebiete für Handelsgroßbetriebe",
+      [
+       255,
+       179,
+       184,
+       255
+      ]
+     ],
+     [
+      "BAHC",
+      "Gebiete für Handelsgroßbetriebe",
+      [
+       255,
+       179,
+       184,
+       255
+      ]
+     ],
+     [
+      "BAHB",
+      "Gebiete für Handelsgroßbetriebe",
+      [
+       255,
+       179,
+       184,
+       255
+      ]
+     ],
+     [
+      "BABG",
+      "Gebiete für Beherbergungsgebiete",
+      [
+       245,
+       196,
+       201,
+       255
+      ]
+     ],
+     [
+      "BASF",
+      "Sonderflächen",
+      [
+       165,
+       204,
+       207,
+       255
+      ]
+     ],
+     [
+      "VEGM",
+      "Wichtige Verkehrsflächen der Gemeinde",
+      [
+       255,
+       255,
+       105,
+       255
+      ]
+     ],
+     [
+      "VEBL",
+      "Bundes- und Landesstraßen",
+      [
+       255,
+       255,
+       105,
+       255
+      ]
+     ],
+     [
+      "VESO",
+      "Sonstige Straßen von überörtlicher Bedeutung",
+      [
+       255,
+       255,
+       105,
+       255
+      ]
+     ],
+     [
+      "VEPP",
+      "Verkehrsflächen - Parkplätze",
+      [
+       255,
+       255,
+       105,
+       255
+      ]
+     ],
+     [
+      "VEEB",
+      "Eisenbahnen und deren Betriebsanlagen",
+      [
+       250,
+       255,
+       163,
+       255
+      ]
+     ],
+     [
+      "VEFP",
+      "Flugplätze",
+      [
+       255,
+       255,
+       105,
+       255
+      ]
+     ],
+     [
+      "GLLG",
+      "Ländliche Gebiete",
+      [
+       232,
+       255,
+       189,
+       255
+      ]
+     ],
+     [
+      "GLKG",
+      "Kleingartengebiete",
+      [
+       214,
+       255,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLEG",
+      "Erholungsgebiete",
+      [
+       161,
+       255,
+       94,
+       255
+      ]
+     ],
+     [
+      "GLCA",
+      "Campingplätze",
+      [
+       214,
+       255,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLSP",
+      "Gebiete für Sportanlagen, Spielplätze, Freibäder",
+      [
+       214,
+       255,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLSC",
+      "Schipisten",
+      [
+       214,
+       255,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLMG",
+      "Materialgewinnungsstätten und dazugehörige Materiallagerstätten",
+      [
+       255,
+       250,
+       168,
+       255
+      ]
+     ],
+     [
+      "GLFH",
+      "Friedhöfe",
+      [
+       161,
+       255,
+       94,
+       255
+      ]
+     ],
+     [
+      "GLGG",
+      "Größere Gewässer",
+      [
+       153,
+       247,
+       246,
+       255
+      ]
+     ],
+     [
+      "GLOL",
+      "Ödland",
+      [
+       0,
+       0,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLIM",
+      "Immisionsschutzstreifen",
+      [
+       0,
+       0,
+       0,
+       255
+      ]
+     ],
+     [
+      "GLGB",
+      "Abstandsflächen",
+      [
+       161,
+       255,
+       94,
+       255
+      ]
+     ],
+     [
+      "GLLP",
+      "Lagerplätze",
+      [
+       255,
+       237,
+       199,
+       255
+      ]
+     ],
+     [
+      "GLAP",
+      "Ablagerungsplätze",
+      [
+       255,
+       237,
+       199,
+       255
+      ]
+     ],
+     [
+      "GLSA",
+      "Solaranlagen",
+      [
+       255,
+       250,
+       168,
+       255
+      ]
+     ],
+     [
+      "GLWA",
+      "Windkraftanlage",
+      [
+       255,
+       250,
+       168,
+       255
+      ]
+     ],
+     [
+      "GLSO",
+      "Sonstige nicht als Bauland oder Verkehrsflächen ausgewiesene Flächen",
+      [
+       240,
+       240,
+       237,
+       255
+      ]
+     ],
+     [
+      "UNNU",
+      "Unterschiedliche Nutzungsarten und Widmungen für übereinander liegende Ebenen",
+      [
+       255,
+       0,
+       0,
+       255
+      ]
+     ]
+    ]
+   },
+   "maxRecordCount": 50000,
+   "probes": {
+    "Salzburg Riedenburg": [
+     {
+      "OBJECTID": 4763,
+      "Typname": "GLEG",
+      "Zusatztext": " ",
+      "Hgb_Qm": "0",
+      "GemNr": 50101,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": null,
+      "Zimmer": 0,
+      "BefrStat": null,
+      "Betten": null,
+      "Nr_BG_HG": null,
+      "Bef_Index": null,
+      "SHAPE.STArea()": 844828.499166465,
+      "SHAPE.STLength()": 12865.383774695752
+     }
+    ],
+    "Seekirchen": [
+     {
+      "OBJECTID": 7316,
+      "Typname": "BARW",
+      "Zusatztext": "L",
+      "Hgb_Qm": " ",
+      "GemNr": 50339,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 59793.69401675,
+      "SHAPE.STLength()": 1073.5999966556603
+     }
+    ],
+    "Saalfelden": [
+     {
+      "OBJECTID": 9989,
+      "Typname": "VEGM",
+      "Zusatztext": " ",
+      "Hgb_Qm": " ",
+      "GemNr": 50619,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 160122.035529135,
+      "SHAPE.STLength()": 43864.35894530179
+     }
+    ],
+    "Hallein": [
+     {
+      "OBJECTID": 40708,
+      "Typname": "VEGM",
+      "Zusatztext": " ",
+      "Hgb_Qm": " ",
+      "GemNr": 50205,
+      "BefrDat": null,
+      "Fristverl": null,
+      "Fw_Typname": " ",
+      "Zimmer": 0,
+      "BefrStat": 0,
+      "Betten": 0,
+      "Nr_BG_HG": " ",
+      "Bef_Index": " ",
+      "SHAPE.STArea()": 19525.51820084,
+      "SHAPE.STLength()": 2883.247376340096
+     }
+    ]
+   }
+  }
+ }
+}
