@@ -96,7 +96,10 @@ def main():
                 s["pdf"] = geo_pypdf(path)
             except Exception as e:  # noqa: BLE001
                 s["pdf"] = {"error": repr(e)}
-            s["georef"] = bool(s["gdal"].get("crs") or s["pdf"].get("vp") or s["pdf"].get("lgidict"))
+            # /VP mit /Measure /RL ist nur ein Maßstab (Messwerkzeug), keine Koordinaten – Georeferenz nur bei /GEO
+            vp_geo = any(v.get("subtype") == "/GEO" for v in s["pdf"].get("vp", []))
+            s["massstab"] = any(v.get("subtype") == "/RL" for v in s["pdf"].get("vp", []))
+            s["georef"] = bool(s["gdal"].get("crs") or vp_geo or s["pdf"].get("lgidict"))
         except Exception as e:  # noqa: BLE001
             s["error"] = repr(e)
         print(json.dumps(s, ensure_ascii=False), flush=True)
@@ -105,7 +108,8 @@ def main():
     summary = {}
     for s in results:
         key = f"{s['city']}/{s['kind']}"
-        summary.setdefault(key, {"geprueft": 0, "mit_koordinaten": 0, "fehler": 0})
+        summary.setdefault(key, {"geprueft": 0, "mit_koordinaten": 0, "nur_massstab": 0, "fehler": 0})
+        summary[key]["nur_massstab"] += 1 if s.get("massstab") and not s.get("georef") else 0
         summary[key]["geprueft"] += 1
         summary[key]["mit_koordinaten"] += 1 if s.get("georef") else 0
         summary[key]["fehler"] += 1 if s.get("error") else 0

@@ -3,22 +3,26 @@
  "summary": {
   "linz/digital": {
    "geprueft": 6,
-   "mit_koordinaten": 6,
+   "mit_koordinaten": 0,
+   "nur_massstab": 6,
    "fehler": 0
   },
   "linz/analog": {
    "geprueft": 3,
-   "mit_koordinaten": 1,
+   "mit_koordinaten": 0,
+   "nur_massstab": 1,
    "fehler": 0
   },
   "leonding/stamm": {
    "geprueft": 4,
    "mit_koordinaten": 0,
+   "nur_massstab": 0,
    "fehler": 0
   },
   "leonding/aenderung": {
    "geprueft": 3,
    "mit_koordinaten": 0,
+   "nur_massstab": 0,
    "fehler": 0
   }
  },
@@ -72,7 +76,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -123,7 +128,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -174,7 +180,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -225,7 +232,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -276,7 +284,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -327,7 +336,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -378,7 +388,8 @@
      }
     ]
    },
-   "georef": true
+   "georef": false,
+   "massstab": true
   },
   {
    "city": "linz",
@@ -414,7 +425,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "linz",
@@ -450,7 +462,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -486,7 +499,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -522,7 +536,8 @@
      842
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -558,7 +573,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -594,7 +610,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -630,7 +647,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -666,7 +684,8 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   },
   {
    "city": "leonding",
@@ -702,7 +721,9 @@
      0
     ]
    },
-   "georef": false
+   "georef": false,
+   "massstab": false
   }
- ]
+ ],
+ "ergebnis": "Keine Georeferenz: Linz-PDFs (digital) haben nur ein Maßstabs-Messfeld (/Measure /RL), keine Koordinaten; Leonding ohne beides. Automatisches Einlegen nicht möglich – halbautomatisch über zwei Ecken der Plangrenze."
 }
