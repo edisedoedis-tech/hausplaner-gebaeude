@@ -25,9 +25,9 @@ on:
         required: false
         default: "Oberoesterreich"
       basis:
-        description: "Nur bei einzelnen Orten: Lauf-ID, dessen Ergebnisse für alle anderen Zellen übernommen werden (zuletzt veröffentlichter Komplettlauf)"
+        description: "Nur bei einzelnen Orten: Lauf-ID, dessen Ergebnisse (Artefakt r-all bzw. r-*) für alle anderen Zellen übernommen werden – zuletzt veröffentlichter Lauf"
         required: false
-        default: "50910905978"
+        default: "51997597483"
 
 permissions:
   actions: read # Ergebnisse des Basislaufs laden (einzelne Orte)
