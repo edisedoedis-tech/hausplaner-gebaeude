@@ -1,0 +1,26 @@
+name: Probe – Koordinaten in Bebauungsplan-PDFs (Linz, Leonding)
+
+# Einmalige Prüfung (nur von Hand): Enthalten die Plan-PDFs eine Georeferenz (GeoPDF)? Dann könnte die App den Plan
+# ohne Einpassen automatisch richtig über den Lageplan legen. Ergebnis: data/geopdf_check.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: (sudo apt-get update -qq || true) && sudo apt-get install -y -qq gdal-bin && pip install -q pypdf
+      - run: python3 scripts/geopdf_check.py
+      - name: Ergebnis ins Repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/geopdf_check.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Probe GeoPDF: Ergebnis Linz/Leonding"
+          git pull --rebase origin main && git push origin HEAD:main
