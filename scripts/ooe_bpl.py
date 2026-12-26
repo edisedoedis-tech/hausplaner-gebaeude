@@ -108,6 +108,31 @@ def steyr():
         os.remove(raw)
     subprocess.run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", "-lco", "RFC7946=YES", raw, src], check=True, env=ENV)
     print("geschrieben:", raw, os.path.getsize(raw) // 1024, "kB")
+    compact_steyr(out)
+
+
+STEYR_OVERVIEW = "https://ftp.steyr.at/magsteyr/bebauungsplan/Uebersicht_rechtswirksame_Bebauungsplaene.pdf"
+
+
+def compact_steyr(out):
+    """Plannummer (BPLNR), Titel, rechtswirksam ab (REWIDAT); Einzel-PDFs gibt es nicht offen → Übersichtsplan der Stadt"""
+    g = json.load(open(os.path.join(out, "roh.geojson")))
+    plans = []
+    for f in g["features"]:
+        p = f.get("properties") or {}
+        n = str(p.get("BPLNR") or "").strip()
+        if not n:
+            continue
+        title = re.sub(r"\s+", " ", re.sub(r"^BPL\.?\s*", "", p.get("TITEL") or "")).strip().title()
+        d = p.get("REWIDAT") or None
+        for poly in rings_of(f.get("geometry")):
+            plans.append({"n": n, "t": title, "d": d if d and d > "1900" else None, "k": "aenderung" if "." in n else "stamm",
+                          "r": [[[round(x, 6), round(y, 6)] for x, y in ring] for ring in poly]})
+    data = {"source": "Stadt Steyr – Bebauungsplan, Plandokumentsgrenzen (Open Data, CC BY 4.0)",
+            "date": time.strftime("%Y-%m-%d"), "viewer": STEYR_OVERVIEW, "plans": plans}
+    with open(os.path.join(out, "bpl.json"), "w") as f:
+        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    print("geschrieben:", os.path.join(out, "bpl.json"), len(plans), "Flächen")
 
 
 # ---------------------------------------------------------------- Leonding (ArcGIS Online)
