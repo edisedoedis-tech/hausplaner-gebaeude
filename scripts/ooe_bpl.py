@@ -38,10 +38,13 @@ def urls_in(obj):
     return [obj] if isinstance(obj, str) and obj.startswith("http") else []
 
 
+# Shapefiles der Städte sind oft Windows-1252 ohne .cpg: so lesen, dass Umlaute stimmen
+ENV = {**os.environ, "SHAPE_ENCODING": os.environ.get("SHAPE_ENCODING", "CP1252")}
+
+
 def ogr_schema(path):
-    info = subprocess.run(["ogrinfo", "-so", "-al", path], capture_output=True, text=True).stdout
-    sample = subprocess.run(["ogrinfo", "-al", "-geom=NO", "-where", "FID < 12", path], capture_output=True, text=True).stdout
-    return info, sample
+    run = lambda args: subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV).stdout  # noqa: E731
+    return run(["ogrinfo", "-so", "-al", path]), run(["ogrinfo", "-al", "-geom=NO", "-where", "FID < 12", path])
 
 
 # ---------------------------------------------------------------- Steyr (data.gv.at)
@@ -103,7 +106,7 @@ def steyr():
     raw = os.path.join(out, "roh.geojson")
     if os.path.exists(raw):
         os.remove(raw)
-    subprocess.run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", "-lco", "RFC7946=YES", raw, src], check=True)
+    subprocess.run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", "-lco", "RFC7946=YES", raw, src], check=True, env=ENV)
     print("geschrieben:", raw, os.path.getsize(raw) // 1024, "kB")
 
 
