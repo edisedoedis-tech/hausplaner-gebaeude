@@ -1,0 +1,435 @@
+Quelle: https://www.data.gv.at/api/hub/store/data/6afadbe92ec5f123fb4ecc9f
+
+INFO: Open of `/tmp/steyr_bpl/beplan.shp'
+      using driver `ESRI Shapefile' successful.
+
+Layer name: beplan
+Metadata:
+  DBF_DATE_LAST_UPDATE=2026-11-13
+Geometry: Polygon
+Feature Count: 85
+Extent: (78194.650000, 321135.570000) - (83402.800000, 327437.360000)
+Layer SRS WKT:
+PROJCRS["MGI / Austria GK Central",
+    BASEGEOGCRS["MGI",
+        DATUM["Militar-Geographische Institut",
+            ELLIPSOID["Bessel 1841",6377397.155,299.1528128,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4312]],
+    CONVERSION["Austria Gauss-Kruger Central",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",13.3333333333333,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",-5000000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["northing (X)",north,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["easting (Y)",east,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Engineering survey, topographic mapping."],
+        AREA["Austria between 11°50'E and 14°50'E of Greenwich (29°30'E and 32°30'E of Ferro)."],
+        BBOX[46.4,11.83,48.79,14.84]],
+    ID["EPSG",31255]]
+Data axis to CRS axis mapping: 2,1
+BPLNR: String (254.0)
+TITEL: String (100.0)
+AUFLVONDAT: Date
+AUFLBISDAT: Date
+VERSTDAT: Date
+GENZL: String (20.0)
+GENDAT: Date
+BESCHLZL: String (20.0)
+BESCHLDAT: Date
+KUNDDAT: Date
+ANSCHLDAT: Date
+ABNDAT: Date
+AMTSBLNR: String (8.0)
+VORPRZL: String (20.0)
+VORPRDAT: Date
+PLANVERF: String (80.0)
+PLANDAT: Date
+EVNR: String (10.0)
+USER: String (20.0)
+DATUM: Date
+FKEY: String (15.0)
+REWIDAT: Date
+
+
+Beispiele:
+INFO: Open of `/tmp/steyr_bpl/beplan.shp'
+      using driver `ESRI Shapefile' successful.
+
+Layer name: beplan
+Metadata:
+  DBF_DATE_LAST_UPDATE=2026-11-13
+Geometry: Polygon
+Feature Count: 12
+Extent: (78194.650000, 321135.570000) - (83402.800000, 327437.360000)
+Layer SRS WKT:
+PROJCRS["MGI / Austria GK Central",
+    BASEGEOGCRS["MGI",
+        DATUM["Militar-Geographische Institut",
+            ELLIPSOID["Bessel 1841",6377397.155,299.1528128,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4312]],
+    CONVERSION["Austria Gauss-Kruger Central",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",13.3333333333333,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",-5000000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["northing (X)",north,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["easting (Y)",east,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Engineering survey, topographic mapping."],
+        AREA["Austria between 11°50'E and 14°50'E of Greenwich (29°30'E and 32°30'E of Ferro)."],
+        BBOX[46.4,11.83,48.79,14.84]],
+    ID["EPSG",31255]]
+Data axis to CRS axis mapping: 2,1
+BPLNR: String (254.0)
+TITEL: String (100.0)
+AUFLVONDAT: Date
+AUFLBISDAT: Date
+VERSTDAT: Date
+GENZL: String (20.0)
+GENDAT: Date
+BESCHLZL: String (20.0)
+BESCHLDAT: Date
+KUNDDAT: Date
+ANSCHLDAT: Date
+ABNDAT: Date
+AMTSBLNR: String (8.0)
+VORPRZL: String (20.0)
+VORPRDAT: Date
+PLANVERF: String (80.0)
+PLANDAT: Date
+EVNR: String (10.0)
+USER: String (20.0)
+DATUM: Date
+FKEY: String (15.0)
+REWIDAT: Date
+OGRFeature(beplan):0
+  BPLNR (String) = 61.1
+  TITEL (String) = BPL.  PACHERGASSE-II NR. 61
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-P-490097/3-1994
+  GENDAT (Date) = 1994/02/21
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-P-490097/4-1994
+  VORPRDAT (Date) = 1994/05/17
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B061.01
+  REWIDAT (Date) = 1994/03/29
+
+OGRFeature(beplan):1
+  BPLNR (String) = 23.1
+  TITEL (String) = BPL.  NUSIME-FORELLE, 1. ÄNDERUNG NR. 23.1
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = (null)
+  GENDAT (Date) = (null)
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = 1999/05/20
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-P-490136/1-1999
+  VORPRDAT (Date) = 1999/07/20
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B023.01
+  REWIDAT (Date) = 1999/06/11
+
+OGRFeature(beplan):2
+  BPLNR (String) = 60
+  TITEL (String) = BPL.  KRENNGRÜNDE NR. 60
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-P-490096/2-1993
+  GENDAT (Date) = 1994/01/20
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-P-490096/3-1993
+  VORPRDAT (Date) = 1994/01/20
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B060.00
+  REWIDAT (Date) = 1993/11/12
+
+OGRFeature(beplan):3
+  BPLNR (String) = 58
+  TITEL (String) = BPL.  KLOSTERBERG NR. 58
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-P-490093/3-1993
+  GENDAT (Date) = 1993/07/06
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-P-490093/4-1993
+  VORPRDAT (Date) = 1993/09/15
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B058.00
+  REWIDAT (Date) = 1993/07/28
+
+OGRFeature(beplan):4
+  BPLNR (String) = 54.1
+  TITEL (String) = BPL.  AUER, 1. ÄNDERUNG NR. 54.1
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-490112/2-1997
+  GENDAT (Date) = 1997/02/18
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-490112/3-1997
+  VORPRDAT (Date) = 1997/05/22
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B054.01
+  REWIDAT (Date) = 1997/04/10
+
+OGRFeature(beplan):5
+  BPLNR (String) = 52.1
+  TITEL (String) = BPL.  SPORTPARK-STEYR, 1. ÄNDERUNG NR. 52.1
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-490063/2-1991
+  GENDAT (Date) = 1991/07/04
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-490063/3-1991
+  VORPRDAT (Date) = 1991/10/14
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B052.01
+  REWIDAT (Date) = 1991/09/06
+
+OGRFeature(beplan):6
+  BPLNR (String) = 51.1
+  TITEL (String) = BPL.  SCHLADERGRÜNDE, 1. ÄNDERUNG NR. 51.1
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-P-490095/2-1993
+  GENDAT (Date) = 1993/07/12
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-P-490095/3-1993
+  VORPRDAT (Date) = 1993/09/15
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B051.01
+  REWIDAT (Date) = 1993/07/10
+
+OGRFeature(beplan):7
+  BPLNR (String) = 51
+  TITEL (String) = BPL.  SCHLADERGRÜNDE NR. 51
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-37982/2-1987
+  GENDAT (Date) = 1987/07/30
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-37982/3-1987
+  VORPRDAT (Date) = 1987/10/19
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B051.00
+  REWIDAT (Date) = 1987/09/02
+
+OGRFeature(beplan):8
+  BPLNR (String) = 50
+  TITEL (String) = BPL.  MAYRHOFER NR. 50
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-490004/1-1988
+  GENDAT (Date) = 1988/01/15
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-490004/2-1988
+  VORPRDAT (Date) = 1988/03/25
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B050.00
+  REWIDAT (Date) = (null)
+
+OGRFeature(beplan):9
+  BPLNR (String) = 40
+  TITEL (String) = BPL.  GLEINK NR. 40
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-37928/2-1982
+  GENDAT (Date) = 1982/12/16
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-37928/3-1983
+  VORPRDAT (Date) = 1983/02/15
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B040.00
+  REWIDAT (Date) = 1983/01/28
+
+OGRFeature(beplan):10
+  BPLNR (String) = 37
+  TITEL (String) = BPL.  WALDRANDSIEDLUNG NR. 37
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-3794/2-1978
+  GENDAT (Date) = 1978/01/10
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-3794/3-1978
+  VORPRDAT (Date) = 1978/04/17
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B037.00
+  REWIDAT (Date) = (null)
+
+OGRFeature(beplan):11
+  BPLNR (String) = 37.1.2
+  TITEL (String) = BPL.  WALDRANDSIEDLUNG, 1. ÄNDERUNG NR. 37.1
+  AUFLVONDAT (Date) = (null)
+  AUFLBISDAT (Date) = (null)
+  VERSTDAT (Date) = (null)
+  GENZL (String) = BAUR-37915/2-1980
+  GENDAT (Date) = 1980/06/17
+  BESCHLZL (String) = (null)
+  BESCHLDAT (Date) = (null)
+  KUNDDAT (Date) = (null)
+  ANSCHLDAT (Date) = (null)
+  ABNDAT (Date) = (null)
+  AMTSBLNR (String) = (null)
+  VORPRZL (String) = BAUR-37915/3-1980
+  VORPRDAT (Date) = 1980/08/12
+  PLANVERF (String) = (null)
+  PLANDAT (Date) = (null)
+  EVNR (String) = (null)
+  USER (String) = verm2
+  DATUM (Date) = 2005/03/08
+  FKEY (String) = B037.01
+  REWIDAT (Date) = 1980/08/05
+
