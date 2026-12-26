@@ -1,0 +1,601 @@
+{
+ "operationalLayers": [
+  {
+   "id": "Grundstücke_120",
+   "opacity": 1,
+   "title": "Grundstücke",
+   "url": "https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Grundstücke/FeatureServer/0",
+   "itemId": "e65f8dff4d3e4736a1e528ea5323bb2c",
+   "layerType": "ArcGISFeatureLayer",
+   "layerDefinition": {
+    "fieldConfigurations": [
+     {
+      "name": "STATUS",
+      "fieldFormat": {
+       "type": "number",
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "FLAECHE",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "UMFANG",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "XREF",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "YREF",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "XOFF",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "YOFF",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "ROTATE_ANG",
+      "fieldFormat": {
+       "type": "number",
+       "minimumFractionDigits": 2,
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "MST",
+      "fieldFormat": {
+       "type": "number",
+       "useGrouping": "always"
+      }
+     }
+    ],
+    "drawingInfo": {
+     "labelingInfo": [
+      {
+       "labelExpression": "[GNR]",
+       "labelExpressionInfo": {
+        "expression": "$feature[\"GNR\"]"
+       },
+       "labelPlacement": "esriServerPolygonPlacementAlwaysHorizontal",
+       "maxScale": 0,
+       "minScale": 2578,
+       "repeatLabel": true,
+       "symbol": {
+        "type": "esriTS",
+        "color": [
+         105,
+         105,
+         105,
+         255
+        ],
+        "font": {
+         "family": "Arial Unicode MS",
+         "size": 9
+        },
+        "horizontalAlignment": "center",
+        "kerning": true,
+        "haloSize": 0,
+        "rightToLeft": false,
+        "rotated": false,
+        "text": "",
+        "verticalAlignment": "baseline",
+        "xoffset": 0,
+        "yoffset": 0,
+        "angle": 0
+       },
+       "useCodedValues": true
+      }
+     ],
+     "renderer": {
+      "type": "simple",
+      "description": "",
+      "label": "",
+      "symbol": {
+       "type": "esriSFS",
+       "color": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "outline": {
+        "type": "esriSLS",
+        "color": [
+         104,
+         104,
+         104,
+         255
+        ],
+        "width": 0.4,
+        "style": "esriSLSSolid"
+       },
+       "style": "esriSFSSolid"
+      }
+     }
+    }
+   },
+   "showLabels": true,
+   "popupInfo": {
+    "popupElements": [
+     {
+      "type": "text",
+      "text": "<a href='https://www.leonding.at/leben/bauen-wohnen/stadtplanung/bebauungsplan/' target='_blank' rel='nofollow ugc noopener noreferrer'>Baudichte-Online-Rechner</a>"
+     }
+    ],
+    "description": "<a href='https://www.leonding.at/leben/bauen-wohnen/stadtplanung/bebauungsplan/' target='_blank' rel='nofollow ugc noopener noreferrer'>Baudichte-Online-Rechner</a>",
+    "fieldInfos": [
+     {
+      "fieldName": "OBJECTID",
+      "isEditable": true,
+      "label": "OBJECTID",
+      "visible": false
+     },
+     {
+      "fieldName": "STATUS",
+      "format": {
+       "digitSeparator": true,
+       "places": 0
+      },
+      "isEditable": true,
+      "label": "STATUS",
+      "visible": true
+     },
+     {
+      "fieldName": "FLAECHE",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "FLAECHE",
+      "visible": true
+     },
+     {
+      "fieldName": "UMFANG",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "UMFANG",
+      "visible": true
+     },
+     {
+      "fieldName": "GNR",
+      "isEditable": true,
+      "label": "GNR",
+      "visible": true
+     },
+     {
+      "fieldName": "KGNR",
+      "isEditable": true,
+      "label": "KGNR",
+      "visible": true
+     },
+     {
+      "fieldName": "BFLPKT",
+      "isEditable": true,
+      "label": "BFLPKT",
+      "visible": true
+     },
+     {
+      "fieldName": "STAMMNR",
+      "isEditable": true,
+      "label": "STAMMNR",
+      "visible": true
+     },
+     {
+      "fieldName": "UNTERNR",
+      "isEditable": true,
+      "label": "UNTERNR",
+      "visible": true
+     },
+     {
+      "fieldName": "KG_GNR",
+      "isEditable": true,
+      "label": "KG_GNR",
+      "visible": true
+     },
+     {
+      "fieldName": "TRENNZ",
+      "isEditable": true,
+      "label": "TRENNZ",
+      "visible": true
+     },
+     {
+      "fieldName": "GSTNR",
+      "isEditable": true,
+      "label": "GSTNR",
+      "visible": true
+     },
+     {
+      "fieldName": "LAYER",
+      "isEditable": true,
+      "label": "LAYER",
+      "visible": true
+     },
+     {
+      "fieldName": "BLOCK",
+      "isEditable": true,
+      "label": "BLOCK",
+      "visible": true
+     },
+     {
+      "fieldName": "XREF",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "XREF",
+      "visible": true
+     },
+     {
+      "fieldName": "YREF",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "YREF",
+      "visible": true
+     },
+     {
+      "fieldName": "XOFF",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "XOFF",
+      "visible": true
+     },
+     {
+      "fieldName": "YOFF",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "YOFF",
+      "visible": true
+     },
+     {
+      "fieldName": "ROTATE_ANG",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "ROTATE_ANG",
+      "visible": true
+     },
+     {
+      "fieldName": "MST",
+      "format": {
+       "digitSeparator": true,
+       "places": 0
+      },
+      "isEditable": true,
+      "label": "MST",
+      "visible": true
+     },
+     {
+      "fieldName": "BSTAMMNR",
+      "isEditable": true,
+      "label": "BSTAMMNR",
+      "visible": true
+     },
+     {
+      "fieldName": "GEMEINDE",
+      "isEditable": true,
+      "label": "GEMEINDE",
+      "visible": true
+     },
+     {
+      "fieldName": "NUMMER",
+      "isEditable": true,
+      "label": "NUMMER",
+      "visible": true
+     },
+     {
+      "fieldName": "KGNAME",
+      "isEditable": true,
+      "label": "KGNAME",
+      "visible": true
+     }
+    ],
+    "title": "GST:{KGNAME} - {GNR}, {FLAECHE}m² lt. DKM"
+   }
+  },
+  {
+   "id": "Bebauungsplan_3488",
+   "opacity": 0.5,
+   "title": "Stammbebauungsplan",
+   "url": "https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/2",
+   "itemId": "c5b1e18d65f5448ebe019734c551365b",
+   "layerType": "ArcGISFeatureLayer",
+   "popupInfo": {
+    "popupElements": [
+     {
+      "type": "text",
+      "text": "<a href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Bbpl_Nr}.pdf' target='_blank' rel='nofollow ugc noopener noreferrer'>Bebauungsplan:{Bbpl_Nr}</a>"
+     },
+     {
+      "type": "attachments",
+      "displayType": "auto"
+     }
+    ],
+    "description": "<a href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Bbpl_Nr}.pdf' target='_blank' rel='nofollow ugc noopener noreferrer'>Bebauungsplan:{Bbpl_Nr}</a>",
+    "showAttachments": true,
+    "fieldInfos": [
+     {
+      "fieldName": "OBJECTID",
+      "isEditable": true,
+      "label": "OBJECTID",
+      "tooltip": "",
+      "visible": false
+     },
+     {
+      "fieldName": "Bbpl_Nr",
+      "isEditable": true,
+      "label": "Bbpl_Nr",
+      "tooltip": "",
+      "visible": true
+     }
+    ],
+    "title": "Bebauungsplan: {Bbpl_Nr}"
+   },
+   "layerDefinition": {
+    "drawingInfo": {
+     "renderer": {
+      "type": "simple",
+      "description": "",
+      "label": "",
+      "symbol": {
+       "type": "esriSFS",
+       "color": [
+        255,
+        167,
+        127,
+        255
+       ],
+       "outline": {
+        "type": "esriSLS",
+        "color": [
+         255,
+         0,
+         0,
+         255
+        ],
+        "width": 1,
+        "style": "esriSLSSolid"
+       },
+       "style": "esriSFSSolid"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "Bebauungsplan_9969",
+   "opacity": 0.51,
+   "title": "Neuplanungsgebiet und Begleitmaßnahmen",
+   "url": "https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/1",
+   "visibility": true,
+   "itemId": "c5b1e18d65f5448ebe019734c551365b",
+   "layerType": "ArcGISFeatureLayer",
+   "featureEffect": null,
+   "layerDefinition": {
+    "fieldConfigurations": [
+     {
+      "name": "Shape__Area",
+      "fieldFormat": {
+       "type": "number",
+       "useGrouping": "always"
+      }
+     },
+     {
+      "name": "Shape__Length",
+      "fieldFormat": {
+       "type": "number",
+       "useGrouping": "always"
+      }
+     }
+    ]
+   },
+   "showLabels": false,
+   "popupInfo": {
+    "popupElements": [
+     {
+      "type": "text",
+      "text": "<p><a target='_blank' href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Name}.pdf' rel='nofollow ugc noopener noreferrer'>Neuplanungsgebiet und Begleitmaßnahmen: {Name}</a></p>"
+     }
+    ],
+    "description": "<p><a target='_blank' href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Name}.pdf' rel='nofollow ugc noopener noreferrer'>Neuplanungsgebiet und Begleitmaßnahmen: {Name}</a></p>",
+    "fieldInfos": [
+     {
+      "fieldName": "OBJECTID",
+      "isEditable": true,
+      "label": "OBJECTID",
+      "tooltip": "",
+      "visible": false
+     },
+     {
+      "fieldName": "Name",
+      "isEditable": true,
+      "label": "Name",
+      "tooltip": "",
+      "visible": true
+     },
+     {
+      "fieldName": "Shape__Area",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "Shape__Area",
+      "visible": false
+     },
+     {
+      "fieldName": "Shape__Length",
+      "format": {
+       "digitSeparator": true,
+       "places": 2
+      },
+      "isEditable": true,
+      "label": "Shape__Length",
+      "visible": false
+     }
+    ],
+    "title": "Neuplanungsgebiet und Begleitmaßnahmen: {Name}"
+   }
+  },
+  {
+   "id": "Bebauungsplan_7948",
+   "opacity": 0.49,
+   "title": "Bebauungsplan Änderungsplan",
+   "url": "https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/0",
+   "itemId": "c5b1e18d65f5448ebe019734c551365b",
+   "layerType": "ArcGISFeatureLayer",
+   "layerDefinition": {
+    "fieldConfigurations": [
+     {
+      "name": "Id",
+      "fieldFormat": {
+       "type": "number",
+       "useGrouping": "always"
+      }
+     }
+    ]
+   },
+   "popupInfo": {
+    "popupElements": [
+     {
+      "type": "text",
+      "text": "<a href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Bpl_Ä_nr}.pdf' target='_blank' rel='nofollow ugc noopener noreferrer'>Bebauungsplan Änderungsplan: {Bpl_Ä_nr}</a>"
+     },
+     {
+      "type": "attachments",
+      "displayType": "auto"
+     }
+    ],
+    "description": "<a href='http://www.leonding.at/fileadmin/content/bebauungsplaene/{Bpl_Ä_nr}.pdf' target='_blank' rel='nofollow ugc noopener noreferrer'>Bebauungsplan Änderungsplan: {Bpl_Ä_nr}</a>",
+    "showAttachments": true,
+    "fieldInfos": [
+     {
+      "fieldName": "OBJECTID",
+      "isEditable": true,
+      "label": "OBJECTID",
+      "tooltip": "",
+      "visible": false
+     },
+     {
+      "fieldName": "Id",
+      "format": {
+       "digitSeparator": true,
+       "places": 0
+      },
+      "isEditable": true,
+      "label": "Id",
+      "tooltip": "",
+      "visible": true
+     },
+     {
+      "fieldName": "Bpl_Ä_nr",
+      "isEditable": true,
+      "label": "Bpl_Ä_Nr",
+      "tooltip": "",
+      "visible": true
+     }
+    ],
+    "title": "Bebauungsplan Änderungsplan: {Bpl_Ä_nr}"
+   }
+  }
+ ],
+ "baseMap": {
+  "baseMapLayers": [
+   {
+    "id": "World_Imagery_2017",
+    "opacity": 1,
+    "title": "Weltweite Bilddaten",
+    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    "layerType": "ArcGISTiledMapServiceLayer"
+   }
+  ],
+  "title": "Bilddaten"
+ },
+ "applicationProperties": {
+  "viewing": {
+   "search": {
+    "disablePlaceFinder": false,
+    "enabled": true,
+    "hintText": "Adresse",
+    "layers": [
+     {
+      "field": {
+       "exactMatch": true,
+       "name": "Stammnr_NR",
+       "type": "esriFieldTypeInteger"
+      },
+      "id": "Grundstücke_120"
+     }
+    ]
+   }
+  }
+ },
+ "authoringApp": "ArcGISMapViewer",
+ "authoringAppVersion": "2025.3",
+ "initialState": {
+  "viewpoint": {
+   "targetGeometry": {
+    "spatialReference": {
+     "latestWkid": 3857,
+     "wkid": 102100
+    },
+    "xmin": 1578857.1927414217,
+    "ymin": 6147570.120164648,
+    "xmax": 1592539.42080445,
+    "ymax": 6157010.093157854
+   }
+  }
+ },
+ "spatialReference": {
+  "latestWkid": 3857,
+  "wkid": 102100
+ },
+ "timeZone": "system",
+ "version": "2.35"
+}
