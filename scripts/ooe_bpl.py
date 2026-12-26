@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -73,7 +74,7 @@ def steyr():
         print(url, "→", len(allu), "Adressen")
         for u in allu[:60]:
             print("   ", u)
-        found = [u for u in allu if re.search(r"\.(zip|shp|geojson|gpkg)(\?|$)|download|/files/|ftp\.steyr", u, re.I)
+        found = [u for u in allu if re.search(r"\.(zip|shp|geojson|gpkg)(\?|$)|download|/files/|/hub/store/data/", u, re.I)
                  and not re.search(r"creativecommons|europa\.eu/(data|88u)|/licen", u, re.I)]
         links += found
         if found:
@@ -83,8 +84,11 @@ def steyr():
     for u in sorted(set(links)):
         fn = os.path.join(work, re.sub(r"[^A-Za-z0-9._-]", "_", u.split("?")[0].rsplit("/", 1)[-1]))
         print("lade", u)
+        data = get(u, binary=True)
+        if data[:2] == b"PK" and not fn.lower().endswith(".zip"):
+            fn += ".zip"  # Datenspeicher von data.gv.at liefert die ZIP-Datei ohne Endung
         with open(fn, "wb") as f:
-            f.write(get(u, binary=True))
+            f.write(data)
         if fn.lower().endswith(".zip"):
             subprocess.run(["unzip", "-o", "-q", fn, "-d", work], check=False)
     srcs = [os.path.join(dp, f) for dp, _, fs in os.walk(work) for f in fs if f.lower().endswith((".shp", ".geojson"))]
@@ -149,8 +153,8 @@ def leonding():
                 continue
             fields = ", ".join(f"{f['name']}:{f['type'].replace('esriFieldType', '')}" for f in meta.get("fields", []) or [])
             log.append(f"  Ebene {t} „{meta.get('name')}“ ({meta.get('geometryType')}) Felder: {fields}")
-            if meta.get("geometryType") != "esriGeometryPolygon":
-                continue
+            if meta.get("geometryType") != "esriGeometryPolygon" or "/Grundst" in t:
+                continue  # Grundstücke der Stadt brauchen wir nicht (Kataster kommt vom BEV)
             feats = []
             offset = 0
             while True:
@@ -179,6 +183,51 @@ def leonding():
     print("\n".join(log[-40:]))
     if not saved:
         sys.exit("Leonding: keine Flächen-Ebene gefunden")
+    compact_leonding(out)
+
+
+# PDF-Adressen wie in den Popups der Stadtkarte: …/fileadmin/content/bebauungsplaene/<Nummer>.pdf
+LEONDING_PDF = "https://www.leonding.at/fileadmin/content/bebauungsplaene/"
+
+
+def rings_of(geom):
+    if not geom:
+        return []
+    if geom["type"] == "Polygon":
+        return [geom["coordinates"]]
+    if geom["type"] == "MultiPolygon":
+        return geom["coordinates"]
+    return []
+
+
+def plan_entries(fc, number_field, kind):
+    out = []
+    for f in fc.get("features", []):
+        n = (f.get("properties") or {}).get(number_field)
+        if not n:
+            continue
+        n = str(n).strip()
+        for poly in rings_of(f.get("geometry")):
+            out.append({"n": n, "k": kind, "pdf": urllib.parse.quote(n) + ".pdf",
+                        "r": [[[round(x, 6), round(y, 6)] for x, y in ring] for ring in poly]})
+    return out
+
+
+def compact_leonding(out):
+    files = {os.path.basename(p): p for p in (os.path.join(out, f) for f in os.listdir(out)) if p.endswith(".geojson")}
+    plans = []
+    stamm = next((p for n, p in files.items() if "bbpl" in n), None)
+    aend = next((p for n, p in files.items() if "nderungsplan" in n), None)
+    if stamm:
+        plans += plan_entries(json.load(open(stamm)), "Bbpl_Nr", "stamm")
+    if aend:
+        plans += plan_entries(json.load(open(aend)), "Bpl_Ä_nr", "aenderung")
+    data = {"source": "Stadt Leonding – Bebauungsplan (öffentliche Stadtkarte, ArcGIS Online)", "date": time.strftime("%Y-%m-%d"),
+            "pdfBase": LEONDING_PDF, "viewer": f"https://leonding.maps.arcgis.com/apps/webappviewer/index.html?id={LEONDING_APP}",
+            "plans": plans}
+    with open(os.path.join(out, "bpl.json"), "w") as f:
+        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    print("geschrieben:", os.path.join(out, "bpl.json"), len(plans), "Flächen")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+name: RIS – Bebauungs- und Flächenwidmungspläne (nur von Hand)
+
+# Listet die im RIS („Gemeinderecht authentisch“) kundgemachten Pläne eines Bundeslandes seit einem Datum auf
+# und legt die Liste unter data/ris/ ab. Kein Zeitplan: wird einmal im Jahr von Hand gestartet (Prüfung auf Aktualität).
+on:
+  workflow_dispatch:
+    inputs:
+      bundesland:
+        description: "Bundesland wie im RIS (z. B. Oberoesterreich, Tirol, Vorarlberg)"
+        default: "Oberoesterreich"
+      seit:
+        description: "Kundmachung ab (JJJJ-MM-TT)"
+        default: "2026-01-01"
+
+permissions:
+  contents: write
+
+jobs:
+  ris:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/ris_plaene.py "${{ inputs.bundesland }}" "${{ inputs.seit }}"
+      - name: Ergebnis ins Repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/ris
+          git diff --cached --quiet && { echo "keine Änderung"; exit 0; }
+          git commit -m "RIS-Pläne ${{ inputs.bundesland }} seit ${{ inputs.seit }}"
+          git pull --rebase origin main && git push origin HEAD:main
