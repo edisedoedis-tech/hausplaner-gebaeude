@@ -18,6 +18,7 @@ LEONDING_APP = "bdcd9589a8a14e8ea16948f4a67f606a"
 
 
 def get(url, binary=False):
+    url = urllib.parse.quote(url, safe=":/?&=%#+,;@")  # Umlaute in Dienstnamen (z. B. „Grundstücke“)
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=180) as r:
         data = r.read()
@@ -49,21 +50,31 @@ def steyr():
     os.makedirs(out, exist_ok=True)
     os.makedirs(work, exist_ok=True)
     links = []
+    # Übersicht der rechtswirksamen Pläne (PDF der Stadt) zum Nachlesen mitnehmen
+    try:
+        with open(os.path.join(out, "uebersicht.pdf"), "wb") as f:
+            f.write(get("https://ftp.steyr.at/magsteyr/bebauungsplan/Uebersicht_rechtswirksame_Bebauungsplaene.pdf", binary=True))
+        print("Übersicht-PDF gespeichert")
+    except Exception as e:  # noqa: BLE001
+        print("  – Übersicht-PDF:", e)
+    ds = "bebauungsplan-plandokumentsgrenzen-steyr-1"
     for url in [
-        "https://www.data.gv.at/api/hub/search/search?q=Plandokumentsgrenzen%20Steyr&filter=dataset&limit=20",
-        "https://www.data.gv.at/api/hub/search/search?q=Bebauungsplan%20Steyr&filter=dataset&limit=20",
-        "https://www.data.gv.at/katalog/api/3/action/package_search?q=Plandokumentsgrenzen%20Steyr",
-        "https://data.europa.eu/api/hub/search/search?q=Plandokumentsgrenzen%20Steyr&filter=dataset&limit=20",
+        f"https://www.data.gv.at/api/hub/search/datasets/{ds}",
+        f"https://data.europa.eu/api/hub/search/datasets/{ds}",
+        f"https://www.data.gv.at/katalog/api/3/action/package_show?id={ds}",
+        "https://www.data.gv.at/api/hub/search/search?q=Plandokumentsgrenzen&filter=dataset&limit=20",
     ]:
         try:
             j = get_json(url)
         except Exception as e:  # noqa: BLE001
             print("  –", url, e)
             continue
-        found = [u for u in urls_in(j) if re.search(r"\.(zip|shp|geojson|json)(\?|$)", u, re.I) and re.search(r"steyr|plandok", u, re.I)]
-        print(url, "→", len(found))
-        for u in found:
+        allu = sorted(set(urls_in(j)))
+        print(url, "→", len(allu), "Adressen")
+        for u in allu[:60]:
             print("   ", u)
+        found = [u for u in allu if re.search(r"\.(zip|shp|geojson|gpkg)(\?|$)|download|/files/|ftp\.steyr", u, re.I)
+                 and not re.search(r"creativecommons|europa\.eu/(data|88u)|/licen", u, re.I)]
         links += found
         if found:
             break
@@ -104,6 +115,8 @@ def leonding():
     webmap = (app.get("map") or {}).get("itemId") or app.get("values", {}).get("webmap")
     print("Web-App → Karte:", webmap)
     wm = arcgis_item(webmap)
+    with open(os.path.join(out, "webmap.json"), "w") as f:  # Popups (Links zu Plänen) zum Nachlesen
+        json.dump(wm, f, ensure_ascii=False, indent=1)
     log = [f"Web-App {LEONDING_APP}, Karte {webmap}"]
     layers = []
 
