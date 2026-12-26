@@ -1,0 +1,25 @@
+name: Bebauungsplan Linz (Open Data)
+
+# Lädt den Bebauungsplan-Datensatz der Stadt Linz (data.gv.at, CC BY 4.0), wandelt ihn nach GeoJSON (WGS84)
+# und legt ihn im Repository unter data/linz/ ab (nicht auf GitHub Pages, die Gebäudekacheln bleiben unberührt).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: (sudo apt-get update -qq || true) && sudo apt-get install -y -qq gdal-bin unzip
+      - run: python3 scripts/linz_bpl.py
+      - name: Ergebnis ins Repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/linz
+          git diff --cached --quiet && { echo "keine Änderung"; exit 0; }
+          git commit -m "Bebauungsplan Linz aktualisiert (Open Data Stadt Linz, CC BY 4.0)"
+          git pull --rebase origin main && git push origin HEAD:main
