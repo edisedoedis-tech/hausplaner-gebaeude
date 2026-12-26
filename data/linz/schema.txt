@@ -1,0 +1,222 @@
+Quelle: https://data.linz.gv.at/katalog/geodata/bebauungsplan/2026/Bebauungsplan_20260804.cpg
+        https://data.linz.gv.at/katalog/geodata/bebauungsplan/2026/Bebauungsplan_20260804.dbf
+        https://data.linz.gv.at/katalog/geodata/bebauungsplan/2026/Bebauungsplan_20260804.prj
+        https://data.linz.gv.at/katalog/geodata/bebauungsplan/2026/Bebauungsplan_20260804.shp
+        https://data.linz.gv.at/katalog/geodata/bebauungsplan/2026/Bebauungsplan_20260804.shx
+
+INFO: Open of `/tmp/linz_bpl/Bebauungsplan_20260804.shp'
+      using driver `ESRI Shapefile' successful.
+
+Layer name: Bebauungsplan_20260804
+Metadata:
+  DBF_DATE_LAST_UPDATE=2026-08-04
+Geometry: Polygon
+Feature Count: 1215
+Extent: (67771.850000, 342296.980000) - (77767.272605, 358015.485639)
+Layer SRS WKT:
+PROJCRS["MGI / Austria GK Central",
+    BASEGEOGCRS["MGI",
+        DATUM["Militar-Geographische Institut",
+            ELLIPSOID["Bessel 1841",6377397.155,299.1528128,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4312]],
+    CONVERSION["Austria Gauss-Kruger Central",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",13.3333333333333,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",-5000000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["northing (X)",north,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["easting (Y)",east,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Engineering survey, topographic mapping."],
+        AREA["Austria between 11°50'E and 14°50'E of Greenwich (29°30'E and 32°30'E of Ferro)."],
+        BBOX[46.4,11.83,48.79,14.84]],
+    ID["EPSG",31255]]
+Data axis to CRS axis mapping: 2,1
+PLANNR: String (100.0)
+FILE_DWG: String (254.0)
+HAUPTKAPIT: String (200.0)
+THEMA: String (200.0)
+FILE_PDF: String (254.0)
+
+
+Beispiele:
+INFO: Open of `/tmp/linz_bpl/Bebauungsplan_20260804.shp'
+      using driver `ESRI Shapefile' successful.
+
+Layer name: Bebauungsplan_20260804
+Metadata:
+  DBF_DATE_LAST_UPDATE=2026-08-04
+Geometry: Polygon
+Feature Count: 15
+Extent: (67771.850000, 342296.980000) - (77767.272605, 358015.485639)
+Layer SRS WKT:
+PROJCRS["MGI / Austria GK Central",
+    BASEGEOGCRS["MGI",
+        DATUM["Militar-Geographische Institut",
+            ELLIPSOID["Bessel 1841",6377397.155,299.1528128,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4312]],
+    CONVERSION["Austria Gauss-Kruger Central",
+        METHOD["Transverse Mercator",
+            ID["EPSG",9807]],
+        PARAMETER["Latitude of natural origin",0,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8801]],
+        PARAMETER["Longitude of natural origin",13.3333333333333,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8802]],
+        PARAMETER["Scale factor at natural origin",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8805]],
+        PARAMETER["False easting",0,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8806]],
+        PARAMETER["False northing",-5000000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8807]]],
+    CS[Cartesian,2],
+        AXIS["northing (X)",north,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["easting (Y)",east,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Engineering survey, topographic mapping."],
+        AREA["Austria between 11°50'E and 14°50'E of Greenwich (29°30'E and 32°30'E of Ferro)."],
+        BBOX[46.4,11.83,48.79,14.84]],
+    ID["EPSG",31255]]
+Data axis to CRS axis mapping: 2,1
+PLANNR: String (100.0)
+FILE_DWG: String (254.0)
+HAUPTKAPIT: String (200.0)
+THEMA: String (200.0)
+FILE_PDF: String (254.0)
+OGRFeature(Bebauungsplan_20260804):0
+  PLANNR (String) = 05-044-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/050440100/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\050440100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):1
+  PLANNR (String) = 02-078-01-01
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/020780101/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\020780101\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):2
+  PLANNR (String) = 02-078-01-01
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/020780101/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\020780101\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):3
+  PLANNR (String) = 02-078-01-01
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/020780101/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\020780101\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):4
+  PLANNR (String) = N 31-06-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/N_31060100/bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\N_31060100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):5
+  PLANNR (String) = 02-078-01-01
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/020780101/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\020780101\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):6
+  PLANNR (String) = N 31-02-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/bpl/N_31020100/BPL.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\bpl\N_31020100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):7
+  PLANNR (String) = N 31-06-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/N_31060100/bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\N_31060100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):8
+  PLANNR (String) = 16-037-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/160370100/BPL.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\160370100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):9
+  PLANNR (String) = M 02-22-02-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/bpl/M_02220200/bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\bpl\M_02220200\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):10
+  PLANNR (String) = W 101/25/2
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/bpl/W_101-25-2/bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\bpl\W_101-25-2\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):11
+  PLANNR (String) = 01-061-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/010610100/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\010610100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):12
+  PLANNR (String) = 01-061-01-00
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/010610100/Bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\010610100\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):13
+  PLANNR (String) = ST 101/4
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/ST_101-4/BPL.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\ST_101-4\BPL.pdf
+
+OGRFeature(Bebauungsplan_20260804):14
+  PLANNR (String) = 15-011-01-01
+  FILE_DWG (String) = https://webgis.linz.at/Bebauung/Bpl/150110101/bpl.dwf
+  HAUPTKAPIT (String) = digitale rechtswirksame BPL
+  THEMA (String) = rechtswirksame Pläne
+  FILE_PDF (String) = https://webgis.linz.at\Bebauung\Bpl\150110101\BPL.pdf
+
