@@ -124,7 +124,7 @@ def compact_steyr(out):
         if not n:
             continue
         title = re.sub(r"\s+", " ", re.sub(r"^BPL\.?\s*", "", p.get("TITEL") or "")).strip().title()
-        title = re.sub(r"\b(I{1,3}|Iv|Vi{0,3}|Ix|Xi{0,3})\b", lambda m: m.group(0).upper(), title)  # römische Zahlen
+        title = re.sub(r"\b(?:i{1,3}|iv|vi{0,3}|ix|xi{0,3})\b", lambda m: m.group(0).upper(), title, flags=re.I)  # römische Zahlen
         d = p.get("REWIDAT") or None
         for poly in rings_of(f.get("geometry")):
             plans.append({"n": n, "t": title, "d": d if d and d > "1900" else None, "k": "aenderung" if "." in n else "stamm",
