@@ -121,6 +121,33 @@ def main():
         check=True,
     )
     print("geschrieben:", out, os.path.getsize(out) // 1024, "kB")
+    date = (re.findall(r"(20\d{6})", os.path.basename(shp)) or [""])[0]
+    compact(out, os.path.join(OUT, "bpl.json"), f"{date[:4]}-{date[4:6]}-{date[6:]}" if date else None)
+
+
+KIND = {"digitale": "digital", "analoge": "analog", "ohne": "ohne"}
+
+
+def compact(src, dst, date):
+    """kleine Fassung für die App: Plannummer, Art, PDF-Pfad, Umrisse (6 Nachkommastellen ≈ 0,1 m)"""
+    g = json.load(open(src))
+    plans = []
+    for f in g["features"]:
+        p, geom = f["properties"], f["geometry"]
+        if not geom:
+            continue
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]] if geom["type"] == "Polygon" else [
+            c["coordinates"] for c in geom.get("geometries", []) if c["type"] == "Polygon"]
+        pdf = (p.get("FILE_PDF") or "").replace("\\", "/")
+        pdf = re.sub(r"^https?://webgis\.linz\.at/", "", pdf)
+        kind = next((v for k, v in KIND.items() if (p.get("HAUPTKAPIT") or "").lower().startswith(k)), "")
+        for poly in polys:
+            rings = [[[round(x, 6), round(y, 6)] for x, y in ring] for ring in poly]
+            plans.append({"n": (p.get("PLANNR") or "").strip(), "k": kind, "pdf": pdf, "r": rings})
+    out = {"source": "Stadt Linz – Bebauungsplan (Open Data, CC BY 4.0)", "date": date, "pdfBase": "https://webgis.linz.at/", "plans": plans}
+    with open(dst, "w") as fh:
+        json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
+    print("geschrieben:", dst, os.path.getsize(dst) // 1024, "kB,", len(plans), "Flächen")
 
 
 if __name__ == "__main__":
