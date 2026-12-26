@@ -24,11 +24,19 @@ SAGIS = "https://service.salzburg.gv.at/arcgis/rest/services/OGD/OGD_Raumordnung
 PROBES = {"Salzburg Riedenburg": (13.0335, 47.7995), "Seekirchen": (13.1335, 47.8985), "Saalfelden": (12.8480, 47.4265), "Hallein": (13.0950, 47.6830)}
 
 
-def get(url, binary=False):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = r.read()
-    return data if binary else data.decode("utf-8", "replace")
+def get(url, binary=False, tries=3, timeout=180):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+            return data if binary else data.decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            print(f"  Versuch {i + 1} fehlgeschlagen ({url[:90]}…): {e!r}", flush=True)
+            time.sleep(10 * (i + 1))
+    raise last
 
 
 def get_json(url):
@@ -54,7 +62,12 @@ def rings_of(geom):
 def stadt():
     out = "data/salzburg-stadt"
     os.makedirs(out, exist_ok=True)
-    cap = get(f"{WFS}?service=WFS&request=GetCapabilities")
+    base = WFS
+    try:
+        cap = get(f"{base}?service=WFS&request=GetCapabilities", timeout=120)
+    except Exception:  # noqa: BLE001 – Dienst ist auch per http erreichbar (Spatineo-Eintrag)
+        base = WFS.replace("https://", "http://")
+        cap = get(f"{base}?service=WFS&request=GetCapabilities", timeout=120)
     with open(os.path.join(out, "capabilities.xml"), "w") as f:
         f.write(cap)
     names = sorted(set(re.findall(r"<(?:wfs:)?Name>([^<]+)</(?:wfs:)?Name>", cap)))
@@ -68,11 +81,30 @@ def stadt():
     for name in bpl:
         safe = re.sub(r"[^a-z0-9]+", "_", name.split(":")[-1].lower()).strip("_")
         dst = os.path.join(out, f"roh_{safe}.geojson")
-        code, log = run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", dst, f"WFS:{WFS}", name])
-        if code != 0 or not os.path.exists(dst):
-            print(name, "ogr2ogr fehlgeschlagen:", log[-800:])
-            continue
-        g = json.load(open(dst))
+        # GeoServer: GeoJSON direkt, WFS 1.0.0 liefert Länge/Breite in dieser Reihenfolge
+        try:
+            raw = get(f"{base}?service=WFS&version=1.0.0&request=GetFeature&typeName={name}&outputFormat=application/json&srsName=EPSG:4326", timeout=300)
+            g = json.loads(raw)
+        except Exception as e:  # noqa: BLE001
+            print(name, "GeoJSON fehlgeschlagen:", repr(e), "– versuche ogr2ogr")
+            code, log = run(["ogr2ogr", "-f", "GeoJSON", "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=7", dst, f"WFS:{base}", name])
+            if code != 0 or not os.path.exists(dst):
+                print(name, "ogr2ogr fehlgeschlagen:", log[-800:])
+                continue
+            g = json.load(open(dst))
+        # Achsen prüfen (Salzburg: Länge ~13, Breite ~47.8)
+        first = next((f["geometry"]["coordinates"] for f in g.get("features", []) if f.get("geometry")), None)
+        while isinstance(first, list) and first and isinstance(first[0], list):
+            first = first[0]
+        if first and first[0] > 40 and first[1] < 20:
+            print("  Achsen vertauscht – drehe auf Länge/Breite")
+            def swap(c):
+                return [swap(x) for x in c] if c and isinstance(c[0], list) else [c[1], c[0], *c[2:]]
+            for f in g["features"]:
+                if f.get("geometry"):
+                    f["geometry"]["coordinates"] = swap(f["geometry"]["coordinates"])
+        with open(dst, "w") as f:
+            json.dump(g, f, ensure_ascii=False)
         feats = g.get("features", [])
         print(f"{name}: {len(feats)} Flächen")
         schema.append(f"== {name}: {len(feats)} Flächen")
@@ -101,11 +133,16 @@ def compact_stadt(out):
             p = feat.get("properties") or {}
             pdf = next((v.strip() for v in p.values() if isinstance(v, str) and re.match(r"https?://", v.strip()) and re.search(r"\.pdf", v, re.I)), None)
             link = pdf or next((v.strip() for v in p.values() if isinstance(v, str) and re.match(r"https?://", v.strip())), None)
-            n = pick(p, r"^(bplnr|plannr|nummer|nr|kennung|bezeichnung|name|plan_?name|titel)$") or pick(p, r"(name|bezeich|titel|nummer|plan)")
+            n = pick(p, r"^(nummer|bplnr|plannr|nr|kennung)$") or pick(p, r"^(bezeichnung|name|plan_?name|titel)$") or pick(p, r"(name|bezeich|titel|nummer|plan)")
             if not n:
                 continue
-            t = pick(p, r"(titel|bezeich|beschreib|bereich)", longest=True)
-            d = pick(p, r"(rechtskr|rechtsw|wirksam|beschluss|kundm|datum)")
+            t = pick(p, r"^titel$") or pick(p, r"(titel|bezeich|beschreib|bereich)", longest=True)
+            typ = pick(p, r"^typ$")
+            if typ and t:
+                t = f"{t} ({typ})"
+            d = pick(p, r"(wirksam_ab|rechtskr|rechtsw|wirksam|beschluss|kundm|datum)")
+            if d and re.match(r"\d{4}-\d{2}-\d{2}", d):
+                d = d[:10]
             fields.update({k: type(v).__name__ for k, v in p.items()})
             for poly in rings_of(feat.get("geometry")):
                 plans.append({"n": n, "t": t if t and t != n else None, "d": d, "k": status, "pdf": link,
@@ -162,7 +199,7 @@ def sagis():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["sagis", "stadt"]
+    which = [w for w in sys.argv[1:] if w in ("stadt", "sagis")] or ["sagis", "stadt"]
     failed = []
     for w in which:
         try:

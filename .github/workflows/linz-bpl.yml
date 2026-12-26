@@ -18,7 +18,7 @@ jobs:
       - run: python3 scripts/linz_bpl.py
       - run: python3 scripts/ooe_bpl.py steyr leonding
         continue-on-error: true
-      - run: python3 scripts/sbg.py sagis stadt
+      - run: python3 scripts/sbg.py stadt
         continue-on-error: true
       - name: Ergebnis ins Repository
         run: |
