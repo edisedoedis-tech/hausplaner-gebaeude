@@ -1,0 +1,708 @@
+{
+ "checked": "2026-12-26",
+ "summary": {
+  "linz/digital": {
+   "geprueft": 6,
+   "mit_koordinaten": 6,
+   "fehler": 0
+  },
+  "linz/analog": {
+   "geprueft": 3,
+   "mit_koordinaten": 1,
+   "fehler": 0
+  },
+  "leonding/stamm": {
+   "geprueft": 4,
+   "mit_koordinaten": 0,
+   "fehler": 0
+  },
+  "leonding/aenderung": {
+   "geprueft": 3,
+   "mit_koordinaten": 0,
+   "fehler": 0
+  }
+ },
+ "pdfs": [
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "S 22-06-01-00",
+   "url": "https://webgis.linz.at/Bebauung/Bpl/S_22060100/BPL.pdf",
+   "bytes": 5411149,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       10.0,
+       1938.0,
+       1349.0,
+       3333.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "M 02-21-01-00",
+   "url": "https://webgis.linz.at/Bebauung/bpl/M_02210100/BPL.pdf",
+   "bytes": 10330637,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       18.0,
+       1704.0,
+       1170.0,
+       3350.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "01-038-01-00",
+   "url": "https://webgis.linz.at/Bebauung/bpl/010380100/BPL.pdf",
+   "bytes": 7106445,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       16.0,
+       2038.0,
+       1890.0,
+       3354.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "N 33-09-01-00",
+   "url": "https://webgis.linz.at/Bebauung/Bpl/N_33090100/BPL.pdf",
+   "bytes": 6015627,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       3.0,
+       1465.0,
+       1344.0,
+       3366.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "05-027-01-00",
+   "url": "https://webgis.linz.at/Bebauung/Bpl/050270100/BPL.pdf",
+   "bytes": 7864416,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       15.0,
+       1364.0,
+       411.0,
+       2006.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "digital",
+   "number": "N 31-06-01-00",
+   "url": "https://webgis.linz.at/Bebauung/Bpl/N_31060100/BPL.pdf",
+   "bytes": 5416440,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       1.0,
+       1697.0,
+       1567.0,
+       3368.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "analog",
+   "number": "ST 101/3",
+   "url": "https://webgis.linz.at/Bebauung/Bpl/ST_101-3/BPL.pdf",
+   "bytes": 17189208,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "7021, 4967",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      7021.0,
+      4967.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     0,
+     2384,
+     3370
+    ],
+    "vp": [
+     {
+      "bbox": [
+       3.0,
+       4.0,
+       1886.0,
+       3368.0
+      ],
+      "subtype": "/RL",
+      "gpts": [],
+      "lpts": [],
+      "epsg": null,
+      "wkt": ""
+     }
+    ]
+   },
+   "georef": true
+  },
+  {
+   "city": "linz",
+   "kind": "analog",
+   "number": "NO 122/II",
+   "url": "https://webgis.linz.at/Bebauung/bpl/NO_122-II/BPL.pdf",
+   "bytes": 15273277,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "10262, 8848",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      10262.0,
+      8848.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -2463,
+     2124,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "linz",
+   "kind": "analog",
+   "number": "410 A",
+   "url": "https://webgis.linz.at/Bebauung/bpl/TBPL_410A/BPL.pdf",
+   "bytes": 6543822,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "6072, 4688",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      6072.0,
+      4688.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -1457,
+     1125,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "stamm",
+   "number": "38.11",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/38.11.pdf",
+   "bytes": 1390807,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "5706, 2365",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      5706.0,
+      2365.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -851,
+     2054,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "stamm",
+   "number": "5.3_Enzenwinkl",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/5.3_Enzenwinkl.pdf",
+   "bytes": 3715267,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "1240, 1754",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      1240.0,
+      1754.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 11,
+    "mediabox_pt": [
+     0,
+     0,
+     595,
+     842
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "stamm",
+   "number": "1.2",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/1.2.pdf",
+   "bytes": 10330691,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "12178, 6920",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      12178.0,
+      6920.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -4384,
+     2491,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "stamm",
+   "number": "2.2_Doppl - Teil Ost - A",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/2.2_Doppl%20-%20Teil%20Ost%20-%20A.pdf",
+   "bytes": 4683087,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "6586, 7491",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      6586.0,
+      7491.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -2697,
+     2371,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "aenderung",
+   "number": "50_Ä34",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/50_%C3%8434.pdf",
+   "bytes": 3120987,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "4803, 2365",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      4803.0,
+      2365.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -851,
+     1729,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "aenderung",
+   "number": "47_Ä9",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/47_%C3%849.pdf",
+   "bytes": 1512947,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "6123, 2313",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      6123.0,
+      2313.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -833,
+     2204,
+     0
+    ]
+   },
+   "georef": false
+  },
+  {
+   "city": "leonding",
+   "kind": "aenderung",
+   "number": "23_Ä3",
+   "url": "https://www.leonding.at/fileadmin/content/bebauungsplaene/23_%C3%843.pdf",
+   "bytes": 1334547,
+   "gdal": {
+    "driver": "PDF/Geospatial",
+    "size": "4488, 2365",
+    "crs": false,
+    "epsg": null,
+    "corners": [
+     [
+      "Upper Left",
+      0.0,
+      0.0
+     ],
+     [
+      "Lower Right",
+      4488.0,
+      2365.0
+     ]
+    ],
+    "error": null
+   },
+   "pdf": {
+    "pages": 1,
+    "mediabox_pt": [
+     0,
+     -851,
+     1616,
+     0
+    ]
+   },
+   "georef": false
+  }
+ ]
+}
