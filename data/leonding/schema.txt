@@ -1,0 +1,15 @@
+Web-App bdcd9589a8a14e8ea16948f4a67f606a, Karte 40da2cae4987479a9a31b6ef7b460d8b
+- Grundstücke | ArcGISFeatureLayer | https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Grundstücke/FeatureServer/0
+- Stammbebauungsplan | ArcGISFeatureLayer | https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/2
+- Neuplanungsgebiet und Begleitmaßnahmen | ArcGISFeatureLayer | https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/1
+- Bebauungsplan Änderungsplan | ArcGISFeatureLayer | https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/0
+  https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Grundstücke/FeatureServer/0: 'ascii' codec can't encode character '\xfc' in position 50: ordinal not in range(128)
+  Ebene https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/2 „Bbpl_Neu“ (esriGeometryPolygon) Felder: Bbpl_Nr:String, OBJECTID:OID, Shape__Area:Double, Shape__Length:Double
+    65 Flächen → data/leonding/roh_bbpl_neu.geojson
+    Beispiel: {"Bbpl_Nr": "1.5_Exerzierfeld Neu", "OBJECTID": 1, "Shape__Area": 717202.0869140625, "Shape__Length": 5750.884603942506}
+  Ebene https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/1 „Neuplanungsgebiet und Begleitmaßnahmen“ (esriGeometryPolygon) Felder: Name:String, Gültig:String, OBJECTID:OID, Shape__Area:Double, Shape__Length:Double
+    6 Flächen → data/leonding/roh_neuplanungsgebiet_und_begleitma_nahmen.geojson
+    Beispiel: {"Name": "Sozioökologische_Begleitmaßnahmen", "Gültig": "", "OBJECTID": 18, "Shape__Area": 54231150.14160156, "Shape__Length": 45162.33352886418}
+  Ebene https://services5.arcgis.com/itMMvZtb8ghhosN5/arcgis/rest/services/Bebauungsplan/FeatureServer/0 „Bpl_Änderungsplan“ (esriGeometryPolygon) Felder: Id:Integer, Bpl_Ä_nr:String, OBJECTID:OID, Shape__Area:Double, Shape__Length:Double
+    279 Flächen → data/leonding/roh_bpl_nderungsplan.geojson
+    Beispiel: {"Id": 0, "Bpl_Ä_nr": "1.1_Ä8", "OBJECTID": 2, "Shape__Area": 11819.876953125, "Shape__Length": 498.57904081474373}
